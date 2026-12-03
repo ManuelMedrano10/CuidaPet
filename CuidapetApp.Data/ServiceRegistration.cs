@@ -1,0 +1,41 @@
+﻿using CuidapetApp.Data.Context;
+using CuidapetApp.Data.Entities.Settings;
+using CuidapetApp.Data.Interfaces;
+using CuidapetApp.Data.Repositories;
+using CuidapetApp.Data.Services;
+using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Configuration;
+using Microsoft.Extensions.DependencyInjection;
+
+namespace CuidapetApp.Data
+{
+    public static class ServiceRegistration
+    {
+        public static void AddDataServices(this IServiceCollection services, IConfiguration configuration)
+        {
+            #region Configurations
+            services.Configure<AppSettings>(configuration.GetSection("AppSettings"));
+            #endregion
+
+            #region Services
+            services.AddScoped<IUserService, UserService>();
+            services.AddScoped<ITutorService, TutorService>();
+            services.AddScoped<IMascotaService, MascotaService>();
+            #endregion
+        }
+
+        public static void AddPersistence(this IServiceCollection services)
+        {
+            #region Context
+            services.AddDbContext<CuidapetContext>(opt => opt.UseInMemoryDatabase("CuidapetDb"));
+            #endregion
+
+            #region Repositories
+            services.AddTransient(typeof(IGenericRepository<,>), typeof(GenericRepository<,>));
+            services.AddTransient<IUserRepository, UserRepository>();
+            services.AddTransient<ITutorRepository, TutorRepository>();
+            services.AddTransient<IMascotaRepository, MascotaRepository>();
+            #endregion
+        }
+    }
+}
