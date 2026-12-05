@@ -1,0 +1,117 @@
+.login-card {
+    width: 100%;
+    max-width: 448px;
+    padding: 32px;
+    display: flex;
+    flex-direction: column;
+    gap: 24px;
+    position: relative;
+    overflow: hidden;
+}
+
+.login-paw-accent {
+    position: absolute;
+    top: 24px;
+    right: 24px;
+    color: var(--cp-pastel-blush);
+}
+
+.login-brand {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.login-brand-badge {
+    width: 48px;
+    height: 48px;
+    border-radius: 50%;
+    background-color: var(--cp-pastel-mint);
+    border: 1px solid var(--cp-border);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+}
+
+.login-brand-icon {
+    font-size: 20px;
+    color: var(--cp-on-pastel-mint);
+    font-variation-settings: 'FILL' 1;
+}
+
+.login-brand-name {
+    display: block;
+    font-size: 24px;
+    line-height: 1;
+    color: var(--cp-text);
+}
+
+.login-brand-sub {
+    display: block;
+    margin-top: 4px;
+    font-size: 12px;
+    line-height: 16px;
+    letter-spacing: 0.2px;
+    font-weight: 700;
+    color: var(--cp-text-muted);
+}
+
+.login-heading {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+}
+
+.login-title {
+    font-size: 32px;
+    line-height: 38px;
+    letter-spacing: -0.25px;
+    margin: 0;
+}
+
+.login-subtitle {
+    font-size: 14px;
+    line-height: 20px;
+    color: var(--cp-text-muted);
+    margin: 0;
+}
+
+.login-roles {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+}
+
+.login-form {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+}
+
+.login-field {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+
+.login-label {
+    font-size: 12px;
+    line-height: 16px;
+    letter-spacing: 0.2px;
+    font-weight: 700;
+    color: var(--cp-text);
+    margin: 0;
+}
+
+.login-label-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+}
+
+.login-submit {
+    width: 100%;
+    margin-top: 8px;
+}

@@ -1,0 +1,292 @@
+.home-header-icon {
+    width: 44px;
+    height: 38px;
+    object-fit: contain;
+    flex-shrink: 0;
+}
+
+.home-metrics {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 20px;
+}
+
+.kpi-card {
+    border: 1px solid var(--cp-border);
+    border-radius: var(--cp-radius-lg);
+    padding: 20px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+.kpi-card--mint {
+    background-color: rgba(199, 235, 216, 0.45);
+}
+
+.kpi-card--lavender {
+    background-color: rgba(220, 225, 255, 0.45);
+}
+
+.kpi-card--butter {
+    background-color: rgba(255, 242, 184, 0.6);
+}
+
+.kpi-card--blush {
+    background-color: rgba(250, 220, 224, 0.6);
+}
+
+.kpi-card-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+}
+
+.kpi-label {
+    font-size: 12px;
+    line-height: 16px;
+    letter-spacing: 0.2px;
+    font-weight: 700;
+    color: var(--cp-text-muted);
+}
+
+.kpi-icon-badge {
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+}
+
+.kpi-icon-badge--mint {
+    background-color: var(--cp-pastel-mint);
+    color: var(--cp-on-pastel-mint);
+}
+
+.kpi-icon-badge--lavender {
+    background-color: var(--cp-pastel-lavender);
+    color: var(--cp-on-pastel-lavender);
+}
+
+.kpi-icon-badge--butter {
+    background-color: var(--cp-pastel-butter);
+    color: var(--cp-on-pastel-butter);
+}
+
+.kpi-icon-badge--blush {
+    background-color: var(--cp-pastel-blush);
+    color: var(--cp-on-pastel-blush);
+}
+
+.kpi-value {
+    font-size: 40px;
+    line-height: 46px;
+    letter-spacing: -0.5px;
+    font-variant-numeric: tabular-nums;
+}
+
+.kpi-meta {
+    font-size: 14px;
+    line-height: 20px;
+    color: var(--cp-text-muted);
+}
+
+/* workspace inferior */
+.home-workspace {
+    display: grid;
+    grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
+    gap: 24px;
+    align-items: start;
+}
+
+.home-orders,
+.home-priorities {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+}
+
+.home-section-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+}
+
+.home-section-title {
+    font-size: 20px;
+    line-height: 26px;
+    margin: 0;
+}
+
+.home-section-link {
+    font-size: 14px;
+    line-height: 20px;
+    font-weight: 700;
+    color: var(--cp-primary);
+    text-decoration: none;
+}
+
+.home-section-link:hover {
+    text-decoration: underline;
+}
+
+/* celdas de tabla */
+.order-primary {
+    display: block;
+    font-size: 16px;
+    line-height: 22px;
+    font-weight: 700;
+    color: var(--cp-text);
+}
+
+.order-secondary {
+    display: block;
+    font-size: 14px;
+    line-height: 20px;
+    color: var(--cp-text-muted);
+}
+
+.order-med {
+    display: block;
+    font-size: 14px;
+    line-height: 20px;
+    color: var(--cp-text);
+}
+
+.order-price {
+    display: block;
+    color: var(--cp-text-muted);
+    font-variant-numeric: tabular-nums;
+}
+
+/* tarjetas de prioridades */
+.priority-card {
+    background-color: var(--cp-surface);
+    border: 1px solid var(--cp-border);
+    border-radius: var(--cp-radius-lg);
+    padding: 20px;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+}
+
+.priority-card-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+}
+
+.priority-card-title {
+    font-family: var(--cp-font-sans);
+    font-size: 16px;
+    line-height: 22px;
+    font-weight: 700;
+    margin: 0;
+    color: var(--cp-text);
+}
+
+.stock-list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.stock-item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding-bottom: 10px;
+    border-bottom: 1px solid var(--cp-surface-container);
+}
+
+.stock-item:last-child {
+    padding-bottom: 0;
+    border-bottom: none;
+}
+
+.stock-name {
+    font-size: 14px;
+    color: var(--cp-text);
+}
+
+.stock-count {
+    font-variant-numeric: tabular-nums;
+}
+
+.stock-count--danger {
+    color: var(--cp-danger);
+}
+
+.stock-count--warning {
+    color: var(--cp-warning);
+}
+
+.priority-link {
+    font-size: 14px;
+    font-weight: 700;
+    color: var(--cp-primary);
+    text-decoration: none;
+}
+
+.priority-link:hover {
+    text-decoration: underline;
+}
+
+.overdue-row {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.overdue-avatar {
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    object-fit: cover;
+    flex-shrink: 0;
+}
+
+.overdue-info {
+    flex: 1;
+    min-width: 0;
+}
+
+.overdue-name {
+    display: block;
+    font-size: 15px;
+    line-height: 20px;
+    font-weight: 700;
+    color: var(--cp-text);
+}
+
+.overdue-days {
+    display: block;
+    font-size: 13px;
+    line-height: 18px;
+    color: var(--cp-text-muted);
+}
+
+@media (max-width: 1180px) {
+    .home-metrics {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .home-workspace {
+        grid-template-columns: 1fr;
+    }
+}
+
+@media (max-width: 600px) {
+    .home-metrics {
+        grid-template-columns: 1fr;
+    }
+}
