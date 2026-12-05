@@ -1,0 +1,44 @@
+@model TutorRequestDto
+
+@{
+    ViewData["Title"] = "Editar tutor";
+}
+
+@section Styles {
+    <link rel="stylesheet" href="~/css/tutores.css" asp-append-version="true" />
+}
+
+@section PageHeader {
+    <header class="cp-page-header">
+        <div>
+            <a asp-controller="Tutores" asp-action="Details" asp-route-id="@Model.Id" class="cp-back-link">
+                <span class="material-symbols-outlined" aria-hidden="true">arrow_back</span>
+                <span>Volver al perfil</span>
+            </a>
+            <div class="cp-page-title-row">
+                <h1 class="cp-page-title">Editar tutor</h1>
+                <img src="~/img/icon-bone.svg" alt="" aria-hidden="true" class="tutores-header-icon" />
+            </div>
+            <p class="cp-page-subtitle">Actualiza los datos de contacto. Si cambias el WhatsApp, los próximos recordatorios irán al nuevo número.</p>
+        </div>
+    </header>
+}
+
+<section class="cp-card cp-form-card">
+    <form asp-controller="Tutores" asp-action="Edit" asp-route-id="@Model.Id" method="post" class="cp-form-stack">
+        <input asp-for="Id" type="hidden" />
+        <partial name="_TutorForm" model="Model" />
+
+        <div class="cp-form-actions">
+            <a asp-controller="Tutores" asp-action="Details" asp-route-id="@Model.Id" class="cp-btn-secondary">Cancelar</a>
+            <button type="submit" class="cp-btn-primary">
+                <span class="material-symbols-outlined" aria-hidden="true">save</span>
+                <span>Guardar cambios</span>
+            </button>
+        </div>
+    </form>
+</section>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

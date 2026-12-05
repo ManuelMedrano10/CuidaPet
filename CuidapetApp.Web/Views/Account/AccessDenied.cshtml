@@ -1,0 +1,30 @@
+@{
+    Layout = "_AuthLayout";
+    ViewData["Title"] = "Acceso denegado";
+}
+
+@section Styles {
+    <link rel="stylesheet" href="~/css/login.css" asp-append-version="true" />
+}
+
+<main class="cp-card login-card">
+    <div class="login-brand">
+        <div class="login-brand-badge">
+            <span class="material-symbols-outlined login-brand-icon" aria-hidden="true">lock</span>
+        </div>
+        <div>
+            <span class="cp-serif login-brand-name">Cuidapet</span>
+            <span class="login-brand-sub">Portal del Personal · Vet Vida Animal</span>
+        </div>
+    </div>
+
+    <div class="login-heading">
+        <h1 class="login-title">Acceso denegado</h1>
+        <p class="login-subtitle">Tu cuenta no tiene permisos para acceder a esta sección.</p>
+    </div>
+
+    <a asp-controller="Tutores" asp-action="Index" class="cp-btn-primary login-submit">
+        <span class="material-symbols-outlined" aria-hidden="true">arrow_back</span>
+        <span>Volver al panel</span>
+    </a>
+</main>

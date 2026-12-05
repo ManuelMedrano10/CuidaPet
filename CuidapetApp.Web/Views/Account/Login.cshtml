@@ -1,0 +1,107 @@
+﻿@model LoginRequestDto
+
+@{
+    Layout = "_AuthLayout";
+    ViewData["Title"] = "Iniciar Sesión";
+}
+
+@section Styles {
+    <link rel="stylesheet" href="~/css/login.css" asp-append-version="true" />
+}
+
+<main class="cp-card login-card">
+    <svg width="48" height="22" viewBox="0 0 48 22" fill="none" aria-hidden="true" class="login-paw-accent">
+        <circle cx="9" cy="13" r="3" fill="currentColor"></circle>
+        <circle cx="5.5" cy="8" r="1.5" fill="currentColor"></circle>
+        <circle cx="9.5" cy="6.5" r="1.5" fill="currentColor"></circle>
+        <circle cx="13" cy="8.5" r="1.5" fill="currentColor"></circle>
+        <circle cx="26" cy="9" r="3" fill="currentColor"></circle>
+        <circle cx="22.5" cy="4" r="1.5" fill="currentColor"></circle>
+        <circle cx="26.5" cy="2.5" r="1.5" fill="currentColor"></circle>
+        <circle cx="30" cy="4.5" r="1.5" fill="currentColor"></circle>
+    </svg>
+
+    <div class="login-brand">
+        <div class="login-brand-badge">
+            <span class="material-symbols-outlined login-brand-icon" aria-hidden="true">pets</span>
+        </div>
+        <div>
+            <span class="cp-serif login-brand-name">Cuidapet</span>
+            <span class="login-brand-sub">Portal del Personal · Vet Vida Animal</span>
+        </div>
+    </div>
+
+    <div class="login-heading">
+        <h1 class="login-title">Bienvenido de nuevo</h1>
+        <p class="login-subtitle">Ingresa con tu cuenta de clínica para gestionar recetas, pedidos e inventario.</p>
+    </div>
+
+    <div class="login-roles" aria-label="Roles permitidos">
+        <span class="cp-pill cp-pill-vet">
+            <span class="material-symbols-outlined" aria-hidden="true">stethoscope</span>
+            <span>Veterinario</span>
+        </span>
+        <span class="cp-pill cp-pill-recep">
+            <span class="material-symbols-outlined" aria-hidden="true">support_agent</span>
+            <span>Recepción</span>
+        </span>
+        <span class="cp-pill cp-pill-admin">
+            <span class="material-symbols-outlined" aria-hidden="true">admin_panel_settings</span>
+            <span>Administrador</span>
+        </span>
+    </div>
+
+    <form asp-controller="Account"
+          asp-action="Login"
+          asp-route-returnUrl="@ViewBag.ReturnUrl"
+          method="post"
+          class="login-form">
+
+        <div asp-validation-summary="ModelOnly"></div>
+
+        <div class="login-field">
+            <label asp-for="Email" class="login-label">Correo electrónico</label>
+            <div class="cp-input-group">
+                <span class="material-symbols-outlined cp-input-icon" aria-hidden="true">mail</span>
+                <input asp-for="Email"
+                       type="email"
+                       class="cp-input cp-input--with-icon"
+                       placeholder="nombre@clinica.do"
+                       autocomplete="email" />
+            </div>
+            <span asp-validation-for="Email"></span>
+        </div>
+
+        <div class="login-field">
+            <div class="login-label-row">
+                <label asp-for="Password" class="login-label">Contraseña</label>
+                <a href="#recover" class="cp-link" data-forgot-password>¿Olvidaste tu clave?</a>
+            </div>
+            <div class="cp-input-group">
+                <span class="material-symbols-outlined cp-input-icon" aria-hidden="true">lock</span>
+                <input asp-for="Password"
+                       id="login-password"
+                       type="password"
+                       class="cp-input cp-input--with-icon cp-input--with-action"
+                       placeholder="••••••••••••"
+                       autocomplete="current-password" />
+                <button type="button"
+                        class="cp-input-action"
+                        data-toggle-password="#login-password"
+                        aria-label="Mostrar contraseña">
+                    <span class="material-symbols-outlined" aria-hidden="true">visibility</span>
+                </button>
+            </div>
+            <span asp-validation-for="Password"></span>
+        </div>
+
+        <button type="submit" class="cp-btn-primary login-submit">
+            <span class="material-symbols-outlined" aria-hidden="true">login</span>
+            <span>Entrar al panel</span>
+        </button>
+    </form>
+</main>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

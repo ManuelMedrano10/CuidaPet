@@ -1,49 +1,139 @@
-﻿<!DOCTYPE html>
-<html lang="en">
+﻿@using System.Security.Claims
+@{
+    var currentController = ViewContext.RouteData.Values["controller"]?.ToString() ?? "";
+    var isTutores = string.Equals(currentController, "Tutores", StringComparison.OrdinalIgnoreCase)
+                 || string.Equals(currentController, "Mascotas", StringComparison.OrdinalIgnoreCase);
+
+    var isAuthenticated = User.Identity?.IsAuthenticated == true;
+    var userName = isAuthenticated && !string.IsNullOrWhiteSpace(User.Identity?.Name)
+        ? User.Identity!.Name!
+        : "Personal de Clínica";
+    var userRole = isAuthenticated
+        ? (User.FindFirst(ClaimTypes.Role)?.Value ?? "Personal")
+        : "Clínica";
+    var userInitials = string.Concat(userName
+        .Split(' ', StringSplitOptions.RemoveEmptyEntries)
+        .Take(2)
+        .Select(p => char.ToUpperInvariant(p[0])));
+}
+<!DOCTYPE html>
+<html lang="es">
 <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>@ViewData["Title"] - CuidapetApp.Web</title>
-    <script type="importmap"></script>
-    <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
+    <title>@ViewData["Title"] — Panel Clínica | Cuidapet</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="anonymous">
+    <link href="https://fonts.googleapis.com/css2?family=PT+Sans:wght@400;700&family=PT+Serif:wght@700&family=Spline+Sans+Mono:wght@500&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=block" rel="stylesheet">
+
+    <link rel="stylesheet" href="~/css/tokens.css" asp-append-version="true" />
     <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
-    <link rel="stylesheet" href="~/CuidapetApp.Web.styles.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/layout.css" asp-append-version="true" />
+    @await RenderSectionAsync("Styles", required: false)
 </head>
 <body>
-    <header>
-        <nav class="navbar navbar-expand-sm navbar-toggleable-sm navbar-light bg-white border-bottom box-shadow mb-3">
-            <div class="container-fluid">
-                <a class="navbar-brand" asp-area="" asp-controller="Home" asp-action="Index">CuidapetApp.Web</a>
-                <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target=".navbar-collapse" aria-controls="navbarSupportedContent"
-                        aria-expanded="false" aria-label="Toggle navigation">
-                    <span class="navbar-toggler-icon"></span>
-                </button>
-                <div class="navbar-collapse collapse d-sm-inline-flex justify-content-between">
-                    <ul class="navbar-nav flex-grow-1">
-                        <li class="nav-item">
-                            <a class="nav-link text-dark" asp-area="" asp-controller="Home" asp-action="Index">Home</a>
-                        </li>
-                        <li class="nav-item">
-                            <a class="nav-link text-dark" asp-area="" asp-controller="Home" asp-action="Privacy">Privacy</a>
-                        </li>
-                    </ul>
-                </div>
+    <div class="cp-app-shell">
+        <aside class="cp-sidebar" aria-label="Navegación lateral">
+            <div class="cp-sidebar-top">
+                <a asp-controller="Tutores" asp-action="Index" class="cp-sidebar-brand">
+                    <div class="cp-sidebar-logo">
+                        <span class="material-symbols-outlined cp-sidebar-logo-icon" aria-hidden="true">pets</span>
+                    </div>
+                    <div>
+                        <span class="cp-serif cp-sidebar-brand-name">Cuidapet</span>
+                        <span class="cp-sidebar-brand-sub">Vet Vida Animal</span>
+                    </div>
+                </a>
+
+                <nav aria-label="Menú principal" class="cp-sidebar-nav">
+                    <span class="cp-nav-item is-disabled" aria-disabled="true" title="Próximamente">
+                        <span class="cp-nav-item-main">
+                            <span class="material-symbols-outlined" aria-hidden="true">dashboard</span>
+                            <span>Resumen</span>
+                        </span>
+                    </span>
+
+                    <a asp-controller="Tutores" asp-action="Index" class="cp-nav-item @(isTutores ? "is-active" : "")">
+                        <span class="cp-nav-item-main">
+                            <span class="material-symbols-outlined" aria-hidden="true">group</span>
+                            <span>Tutores y Mascotas</span>
+                        </span>
+                    </a>
+
+                    <span class="cp-nav-item is-disabled" aria-disabled="true" title="Próximamente">
+                        <span class="cp-nav-item-main">
+                            <span class="material-symbols-outlined" aria-hidden="true">prescriptions</span>
+                            <span>Recetas y Suscrip.</span>
+                        </span>
+                    </span>
+
+                    <span class="cp-nav-item is-disabled" aria-disabled="true" title="Próximamente">
+                        <span class="cp-nav-item-main">
+                            <span class="material-symbols-outlined" aria-hidden="true">local_shipping</span>
+                            <span>Pedidos y Despacho</span>
+                        </span>
+                    </span>
+
+                    <span class="cp-nav-item is-disabled" aria-disabled="true" title="Próximamente">
+                        <span class="cp-nav-item-main">
+                            <span class="material-symbols-outlined" aria-hidden="true">inventory_2</span>
+                            <span>Inventario</span>
+                        </span>
+                    </span>
+
+                    <span class="cp-nav-item is-disabled" aria-disabled="true" title="Próximamente">
+                        <span class="cp-nav-item-main">
+                            <span class="material-symbols-outlined" aria-hidden="true">schedule</span>
+                            <span>Atrasos (CRM)</span>
+                        </span>
+                    </span>
+                </nav>
             </div>
-        </nav>
-    </header>
-    <div class="container">
-        <main role="main" class="pb-3">
-            @RenderBody()
-        </main>
+
+            <div class="cp-sidebar-profile">
+                <div class="cp-profile-avatar" aria-hidden="true">@userInitials</div>
+                <div class="cp-profile-info">
+                    <span class="cp-profile-name">@userName</span>
+                    <span class="cp-profile-role">Rol: @userRole</span>
+                </div>
+                @if (isAuthenticated)
+                {
+                    <form asp-controller="Account" asp-action="Logout" method="post" class="cp-logout-form">
+                        <button type="submit" class="cp-icon-btn" title="Cerrar sesión" aria-label="Cerrar sesión">
+                            <span class="material-symbols-outlined" aria-hidden="true">logout</span>
+                        </button>
+                    </form>
+                }
+            </div>
+        </aside>
+
+        <div class="cp-main-column">
+            @await RenderSectionAsync("PageHeader", required: false)
+
+            <main class="cp-main-content">
+                @if (TempData["Success"] is string successMsg)
+                {
+                    <div class="cp-alert cp-alert-success" role="status">
+                        <span class="material-symbols-outlined" aria-hidden="true">check_circle</span>
+                        <span>@successMsg</span>
+                    </div>
+                }
+                @if (TempData["Error"] is string errorMsg)
+                {
+                    <div class="cp-alert cp-alert-danger" role="alert">
+                        <span class="material-symbols-outlined" aria-hidden="true">error</span>
+                        <span>@errorMsg</span>
+                    </div>
+                }
+
+                @RenderBody()
+            </main>
+        </div>
     </div>
 
-    <footer class="border-top footer text-muted">
-        <div class="container">
-            &copy; 2026 - CuidapetApp.Web - <a asp-area="" asp-controller="Home" asp-action="Privacy">Privacy</a>
-        </div>
-    </footer>
     <script src="~/lib/jquery/dist/jquery.min.js"></script>
-    <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
     <script src="~/js/site.js" asp-append-version="true"></script>
     @await RenderSectionAsync("Scripts", required: false)
 </body>

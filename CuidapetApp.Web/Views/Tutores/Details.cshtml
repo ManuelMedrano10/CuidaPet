@@ -1,0 +1,205 @@
+@model TutorPerfilDto
+
+@{
+    ViewData["Title"] = Model.Nombre;
+    var especies = Enum.GetValues<EspecieMascota>();
+
+    static string SoloDigitos(string telefono) =>
+        new string(telefono.Where(char.IsDigit).ToArray());
+
+    static string CalcularEdad(DateOnly? fechaNacimiento)
+    {
+        if (fechaNacimiento is null) return string.Empty;
+        var hoy = DateOnly.FromDateTime(DateTime.Today);
+        var anios = hoy.Year - fechaNacimiento.Value.Year;
+        if (fechaNacimiento.Value > hoy.AddYears(-anios)) anios--;
+        if (anios >= 1) return anios == 1 ? "1 año" : $"{anios} años";
+        var meses = (hoy.Year - fechaNacimiento.Value.Year) * 12 + hoy.Month - fechaNacimiento.Value.Month;
+        return meses <= 1 ? "1 mes" : $"{meses} meses";
+    }
+}
+
+@section Styles {
+    <link rel="stylesheet" href="~/css/tutores.css" asp-append-version="true" />
+}
+
+@section PageHeader {
+    <header class="cp-page-header">
+        <div>
+            <a asp-controller="Tutores" asp-action="Index" class="cp-back-link">
+                <span class="material-symbols-outlined" aria-hidden="true">arrow_back</span>
+                <span>Volver al directorio</span>
+            </a>
+            <div class="cp-page-title-row">
+                <h1 class="cp-page-title">@Model.Nombre</h1>
+                <img src="~/img/icon-bone.svg" alt="" aria-hidden="true" class="tutores-header-icon" />
+            </div>
+            <p class="cp-page-subtitle">
+                <span class="cp-mono">@Model.TelefonoWhatsApp</span>
+                @if (!string.IsNullOrWhiteSpace(Model.Email))
+                {
+                    <span> · @Model.Email</span>
+                }
+            </p>
+        </div>
+
+        <div class="details-header-actions">
+            <a asp-controller="Tutores" asp-action="Edit" asp-route-id="@Model.Id" class="cp-btn-secondary">
+                <span class="material-symbols-outlined" aria-hidden="true">edit</span>
+                <span>Editar tutor</span>
+            </a>
+        </div>
+    </header>
+}
+
+<div class="tutores-workspace">
+    <!-- columna izquierda: mascotas y suscripciones activas -->
+    <section class="tutores-directory">
+        <div class="details-section-head">
+            <h2 class="details-section-title">Mascotas (@Model.Mascotas.Count)</h2>
+            <a asp-controller="Mascotas" asp-action="Create" asp-route-tutorId="@Model.Id" class="cp-btn-sm tutor-add-pet-btn">
+                <span class="material-symbols-outlined" aria-hidden="true">add</span>
+                <span>Agregar mascota</span>
+            </a>
+        </div>
+
+        @if (!Model.TieneMascotas)
+        {
+            <div class="cp-card tutores-empty">
+                <img src="~/img/icon-pet-dog.svg" alt="" aria-hidden="true" class="tutores-empty-img" />
+                <h3 class="tutores-empty-title">Este tutor aún no tiene mascotas</h3>
+                <p class="tutores-empty-text">Usa el formulario rápido de la derecha o haz clic en "Agregar mascota" para registrar su primera mascota.</p>
+            </div>
+        }
+        else
+        {
+            <div class="details-pets-list">
+                @foreach (var mascota in Model.Mascotas)
+                {
+                    var partes = new List<string>();
+                    if (!string.IsNullOrWhiteSpace(mascota.Raza)) partes.Add(mascota.Raza);
+                    if (mascota.PesoKg.HasValue) partes.Add($"{mascota.PesoKg.Value:0.#} kg");
+                    var edad = CalcularEdad(mascota.FechaNacimiento);
+                    if (!string.IsNullOrEmpty(edad)) partes.Add(edad);
+                    var subtitulo = partes.Count > 0 ? string.Join(" · ", partes) : "Sin detalles adicionales";
+                    var recetaTexto = mascota.SuscripcionesActivas == 0
+                        ? "Sin receta"
+                        : mascota.SuscripcionesActivas == 1 ? "1 receta" : $"{mascota.SuscripcionesActivas} recetas";
+
+                    <article class="pet-card">
+                        @if (mascota.Especie == EspecieMascota.Perro)
+                        {
+                            <img src="~/img/icon-pet-dog.svg" alt="@mascota.Nombre" class="pet-preview-avatar" />
+                        }
+                        else if (mascota.Especie == EspecieMascota.Gato)
+                        {
+                            <img src="~/img/icon-pet-cat.svg" alt="@mascota.Nombre" class="pet-preview-avatar" />
+                        }
+                        else
+                        {
+                            <div class="pet-fallback-avatar" aria-hidden="true">
+                                <span class="material-symbols-outlined">pets</span>
+                            </div>
+                        }
+
+                        <div class="pet-card-info">
+                            <span class="pet-preview-name">@mascota.Nombre · @mascota.EspecieNombre</span>
+                            <span class="pet-preview-meta">@subtitulo</span>
+                        </div>
+
+                        <div class="pet-card-actions">
+                            <span class="cp-pill @(mascota.SuscripcionesActivas > 0 ? "cp-pill-vet" : "cp-pill-neutral")">
+                                @recetaTexto
+                            </span>
+                            <a asp-controller="Mascotas" asp-action="Edit" asp-route-id="@mascota.Id" class="tutor-inline-link">
+                                <span class="material-symbols-outlined" aria-hidden="true">edit</span>
+                                <span>Editar</span>
+                            </a>
+                        </div>
+                    </article>
+                }
+            </div>
+        }
+
+        <!-- suscripciones / tratamientos vigentes -->
+        <div class="details-section-head details-subs-head">
+            <h2 class="details-section-title">Tratamientos y recordatorios activos (@Model.SuscripcionesActivas.Count)</h2>
+        </div>
+
+        @if (!Model.TieneSuscripcionesActivas)
+        {
+            <div class="details-subs-empty">
+                <span class="material-symbols-outlined" aria-hidden="true">notifications_off</span>
+                <span>Este tutor no tiene suscripciones o recordatorios vigentes en este momento.</span>
+            </div>
+        }
+        else
+        {
+            <div class="cp-table-card">
+                <table class="cp-table">
+                    <thead>
+                        <tr>
+                            <th scope="col">Mascota</th>
+                            <th scope="col">Tratamiento</th>
+                            <th scope="col">Vigencia</th>
+                            <th scope="col">Estado</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var sub in Model.SuscripcionesActivas)
+                        {
+                            <tr>
+                                <td><strong>@sub.MascotaNombre</strong></td>
+                                <td>@sub.Tratamiento</td>
+                                <td class="cp-mono">
+                                    @sub.FechaInicio.ToString("dd/MM/yyyy")
+                                    @(sub.FechaFin.HasValue ? $" — {sub.FechaFin.Value:dd/MM/yyyy}" : " — Indefinida")
+                                </td>
+                                <td><span class="cp-pill cp-pill-vet">Vigente</span></td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        }
+    </section>
+
+    <!-- columna derecha: resumen de contacto + registro rapido de mascota -->
+    <aside class="tutor-panel">
+        <div class="tutor-panel-header">
+            <div class="tutor-panel-identity">
+                <span class="tutor-panel-eyebrow">Perfil del tutor</span>
+                <h2 class="tutor-panel-name">@Model.Nombre</h2>
+                <p class="cp-mono tutor-panel-phone">@Model.TelefonoWhatsApp</p>
+                <p class="tutor-panel-email">@(Model.Email ?? "Sin correo registrado")</p>
+            </div>
+            <a href="https://wa.me/@SoloDigitos(Model.TelefonoWhatsApp)"
+               target="_blank"
+               rel="noopener noreferrer"
+               class="cp-btn-sm cp-btn-sm-mint">
+                WhatsApp
+            </a>
+        </div>
+
+        <form asp-controller="Mascotas" asp-action="Create" method="post" class="quick-pet-form">
+            <input type="hidden" name="TutorId" value="@Model.Id" />
+            <span class="quick-pet-title">Registro rápido de nueva mascota</span>
+
+            <div class="quick-pet-grid">
+                <input type="text" name="Nombre" required maxlength="60" placeholder="Nombre" class="quick-pet-input" />
+                <select name="Especie" class="quick-pet-input" aria-label="Especie">
+                    @foreach (var especie in especies)
+                    {
+                        <option value="@((int)especie)">@especie</option>
+                    }
+                </select>
+                <input type="text" name="Raza" maxlength="60" placeholder="Raza" class="quick-pet-input" />
+                <input type="number" name="PesoKg" step="0.1" min="0.01" max="300" placeholder="Peso (kg)" class="quick-pet-input" />
+            </div>
+
+            <button type="submit" class="cp-btn-primary quick-pet-submit">
+                Guardar mascota
+            </button>
+        </form>
+    </aside>
+</div>
