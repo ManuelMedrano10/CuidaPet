@@ -1,0 +1,51 @@
+@model RenovacionResponseDto
+@{
+    ViewData["Title"] = "Pedido confirmado";
+    Layout = "_AuthLayout";
+}
+
+<div class="row justify-content-center">
+    <div class="col-lg-6">
+        <div class="card shadow-sm border-success mt-3">
+            <div class="card-body p-4">
+                <div class="text-center">
+                    <div class="display-6">✅</div>
+                    <h1 class="h4 mt-2">¡Pago aprobado!</h1>
+                    <p class="text-muted">Le enviamos la confirmación por WhatsApp.</p>
+                </div>
+
+                <dl class="row mb-0 mt-3">
+                    <dt class="col-sm-5">Número de pedido</dt>
+                    <dd class="col-sm-7 fw-semibold">@Model.NumeroPedido</dd>
+
+                    <dt class="col-sm-5">Producto</dt>
+                    <dd class="col-sm-7">@Model.Producto para @Model.MascotaNombre</dd>
+
+                    <dt class="col-sm-5">Total pagado</dt>
+                    <dd class="col-sm-7">@FormatoLocal.Moneda(Model.Monto)</dd>
+
+                    <dt class="col-sm-5">@(Model.TipoEntrega?.Texto())</dt>
+                    <dd class="col-sm-7">
+                        @Model.FechaEntrega?.ToString("dd/MM/yyyy")
+                        @if (!string.IsNullOrEmpty(Model.DireccionEntrega))
+                        {
+                            <br /><span class="text-muted">@Model.DireccionEntrega</span>
+                        }
+                    </dd>
+
+                    <dt class="col-sm-5">Próxima reposición</dt>
+                    <dd class="col-sm-7">@Model.ProximaReposicion?.ToString("dd/MM/yyyy")</dd>
+                </dl>
+
+                @if (!string.IsNullOrEmpty(Model.ClinicaNombre))
+                {
+                    <hr />
+                    <p class="small text-muted mb-0">
+                        @Model.ClinicaNombre
+                        @if (!string.IsNullOrEmpty(Model.ClinicaTelefono)) { <text> · 📞 @Model.ClinicaTelefono</text> }
+                    </p>
+                }
+            </div>
+        </div>
+    </div>
+</div>

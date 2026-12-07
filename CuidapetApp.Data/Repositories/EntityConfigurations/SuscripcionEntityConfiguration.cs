@@ -18,6 +18,12 @@ namespace CuidapetApp.Data.Repositories.EntityConfigurations
             builder.Property(s => s.FechaInicio).IsRequired();
             builder.Property(s => s.Activa).IsRequired();
             builder.Property(s => s.CreatedAt).IsRequired();
+            builder.Property(s => s.Producto).IsRequired().HasMaxLength(Suscripcion.ProductoMaxLength);
+            builder.Property(s => s.Dosis).IsRequired().HasMaxLength(Suscripcion.DosisMaxLength);
+            builder.Property(s => s.Precio).IsRequired().HasPrecision(12, 2);
+            builder.Property(s => s.FrecuenciaDias).IsRequired();
+            builder.Property(s => s.FechaReposicion).IsRequired();
+            builder.Property(s => s.RenovacionPendiente).IsRequired();
             #endregion
 
             #region Relaciones

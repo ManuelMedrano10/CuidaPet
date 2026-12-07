@@ -1,0 +1,50 @@
+@model List<MensajeWhatsApp>
+@{
+    ViewData["Title"] = "Mensajes WhatsApp";
+}
+
+<h1 class="h3">Mensajes de WhatsApp enviados</h1>
+<p class="text-muted">
+    Bandeja del simulador de WhatsApp: aquí aparecen los recordatorios y confirmaciones que recibiría cada tutor.
+</p>
+
+@if (Model.Count == 0)
+{
+    <p class="text-muted">Todavía no se ha enviado ningún mensaje.</p>
+}
+else
+{
+    <div class="d-flex flex-column gap-2">
+        @foreach (var m in Model)
+        {
+            <div class="card">
+                <div class="card-body py-2">
+                    <div class="small text-muted mb-1">
+                        Para <strong>@m.Telefono</strong> · @HoraLocal.DesdeUtc(m.EnviadoAt).ToString("dd/MM/yyyy HH:mm")
+                    </div>
+                    <div class="mensaje-whatsapp">@MensajeConEnlace(m.Texto)</div>
+                </div>
+            </div>
+        }
+    </div>
+}
+
+@functions {
+    // Convierte en enlace la URL de renovación para poder abrirla desde la demo.
+    private static Microsoft.AspNetCore.Html.IHtmlContent MensajeConEnlace(string texto)
+    {
+        var builder = new Microsoft.AspNetCore.Html.HtmlContentBuilder();
+        var regex = new System.Text.RegularExpressions.Regex(@"https?://\S+");
+        var inicio = 0;
+        foreach (System.Text.RegularExpressions.Match match in regex.Matches(texto))
+        {
+            builder.Append(texto[inicio..match.Index]);
+            builder.AppendHtml($"<a href=\"{System.Net.WebUtility.HtmlEncode(match.Value)}\" target=\"_blank\" rel=\"noopener\">");
+            builder.Append(match.Value);
+            builder.AppendHtml("</a>");
+            inicio = match.Index + match.Length;
+        }
+        builder.Append(texto[inicio..]);
+        return builder;
+    }
+}

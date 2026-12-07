@@ -3,6 +3,7 @@
     var currentController = ViewContext.RouteData.Values["controller"]?.ToString() ?? "";
     var isTutores = string.Equals(currentController, "Tutores", StringComparison.OrdinalIgnoreCase)
                  || string.Equals(currentController, "Mascotas", StringComparison.OrdinalIgnoreCase);
+    var isPedidos = string.Equals(currentController, "Pedidos", StringComparison.OrdinalIgnoreCase);
 
     var isAuthenticated = User.Identity?.IsAuthenticated == true;
     var userName = isAuthenticated && !string.IsNullOrWhiteSpace(User.Identity?.Name)
@@ -69,12 +70,12 @@
                         </span>
                     </span>
 
-                    <span class="cp-nav-item is-disabled" aria-disabled="true" title="Próximamente">
+                    <a asp-controller="Pedidos" asp-action="Index" class="cp-nav-item @(isPedidos ? "is-active" : "")">
                         <span class="cp-nav-item-main">
                             <span class="material-symbols-outlined" aria-hidden="true">local_shipping</span>
                             <span>Pedidos y Despacho</span>
                         </span>
-                    </span>
+                    </a>
 
                     <span class="cp-nav-item is-disabled" aria-disabled="true" title="Próximamente">
                         <span class="cp-nav-item-main">
