@@ -16,7 +16,8 @@ namespace CuidapetApp.Data.Repositories.EntityConfigurations
             #region Propiedades
             builder.Property(s => s.Tratamiento).IsRequired().HasMaxLength(Suscripcion.TratamientoMaxLength);
             builder.Property(s => s.FechaInicio).IsRequired();
-            builder.Property(s => s.Activa).IsRequired();
+            builder.Property(s => s.Estado).IsRequired();
+            builder.Ignore(s => s.Activa);
             builder.Property(s => s.CreatedAt).IsRequired();
             builder.Property(s => s.Producto).IsRequired().HasMaxLength(Suscripcion.ProductoMaxLength);
             builder.Property(s => s.Dosis).IsRequired().HasMaxLength(Suscripcion.DosisMaxLength);
@@ -31,6 +32,12 @@ namespace CuidapetApp.Data.Repositories.EntityConfigurations
                    .WithMany(m => m.Suscripciones)
                    .HasForeignKey(s => s.MascotaId)
                    .IsRequired()
+                   .OnDelete(DeleteBehavior.Restrict);
+
+            builder.HasOne(s => s.Receta)
+                   .WithOne(r => r.Suscripcion)
+                   .HasForeignKey<Suscripcion>(s => s.RecetaId)
+                   .IsRequired(false)
                    .OnDelete(DeleteBehavior.Restrict);
             #endregion
         }

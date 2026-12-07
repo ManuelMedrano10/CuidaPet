@@ -1,6 +1,7 @@
 using CuidapetApp.Data.Context;
 using CuidapetApp.Data.Entities;
 using CuidapetApp.Data.Entities.Enums;
+using CuidapetApp.Data.Entities.Settings;
 using CuidapetApp.Data.Services;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging;
@@ -9,7 +10,7 @@ namespace CuidapetApp.Data.Seed
 {
     public static class DatosDemo
     {
-        public static async Task SeedAsync(CuidapetContext context, ILogger logger)
+        public static async Task SeedAsync(CuidapetContext context, AppSettings settings, ILogger logger)
         {
             var clinica = await context.Clinicas.OrderBy(c => c.Id).FirstOrDefaultAsync();
             if (clinica is null)
@@ -24,7 +25,36 @@ namespace CuidapetApp.Data.Seed
                 return;
             }
 
+            // HU-003: un médico veterinario de demo para registrar recetas (solo si está configurado).
+            var veterinario = await CrearVeterinarioDemoAsync(context, clinica, settings, logger)
+                ?? await context.Users.Where(u => u.ClinicaId == clinica.Id).OrderBy(u => u.Id).FirstOrDefaultAsync();
+
+            if (veterinario is null)
+            {
+                logger.LogInformation("Seed demo: la clínica no tiene usuarios, se omite.");
+                return;
+            }
+
             var ahora = HoraLocal.Ahora;
+            var hoy = HoraLocal.Hoy;
+
+            // HU-001: Toby recibe el primer recordatorio hoy (faltan 3 días para la reposición).
+            var toby = new Mascota
+            {
+                Nombre = "Toby",
+                Especie = EspecieMascota.Perro,
+                Raza = "Labrador",
+                FechaNacimiento = hoy.AddYears(-4),
+                PesoKg = 28.5m,
+                Suscripciones =
+                [
+                    SuscripcionConReceta(veterinario.Id, ahora,
+                        tratamiento: "Desparasitante mensual",
+                        producto: "Desparasitante oral para perros de 20 a 40 kg",
+                        dosis: 1m, unidad: "tableta", frecuenciaHoras: 720, cantidadPorEntrega: 1m,
+                        duracionDias: 180, fechaInicio: hoy.AddDays(-27), precio: 1250.00m)
+                ]
+            };
 
             var tutor = new Tutor
             {
@@ -34,29 +64,8 @@ namespace CuidapetApp.Data.Seed
                 Email = "maria.fernandez@example.com",
                 Mascotas =
                 [
-                    new Mascota
-                    {
-                        Nombre = "Toby",
-                        Especie = EspecieMascota.Perro,
-                        Raza = "Labrador",
-                        FechaNacimiento = HoraLocal.Hoy.AddYears(-4),
-                        PesoKg = 28.5m,
-                        Suscripciones =
-                        [
-                            // HU-001: recibe el primer recordatorio hoy (faltan 3 días para la reposición).
-                            new Suscripcion
-                            {
-                                Tratamiento = "Desparasitante mensual",
-                                Producto = "Desparasitante oral para perros de 20 a 40 kg",
-                                Dosis = "1 tableta cada 30 días",
-                                Precio = 1250.00m,
-                                FrecuenciaDias = 30,
-                                FechaReposicion = HoraLocal.Hoy.AddDays(3),
-                                FechaInicio = ahora.Date.AddDays(-15),
-                                FechaFin = ahora.Date.AddMonths(6)
-                            }
-                        ]
-                    },
+                    toby,
+                    // HU-003: Luna no tiene recetas; sirve para registrar una desde el panel.
                     new Mascota
                     {
                         Nombre = "Luna",
@@ -80,21 +89,15 @@ namespace CuidapetApp.Data.Seed
                         Nombre = "Max",
                         Especie = EspecieMascota.Perro,
                         Raza = "Pastor Alemán",
-                        FechaNacimiento = HoraLocal.Hoy.AddYears(-9),
+                        FechaNacimiento = hoy.AddYears(-9),
                         PesoKg = 34m,
                         Suscripciones =
                         [
-                            new Suscripcion
-                            {
-                                Tratamiento = "Control de artritis",
-                                Producto = "Condroprotector articular (60 tabletas)",
-                                Dosis = "2 tabletas diarias con la comida",
-                                Precio = 2150.00m,
-                                FrecuenciaDias = 30,
-                                FechaReposicion = HoraLocal.Hoy,
-                                FechaInicio = ahora.Date.AddMonths(-2),
-                                FechaFin = ahora.Date.AddMonths(10)
-                            }
+                            SuscripcionConReceta(veterinario.Id, ahora,
+                                tratamiento: "Control de artritis",
+                                producto: "Condroprotector articular (60 tabletas)",
+                                dosis: 2m, unidad: "tableta", frecuenciaHoras: 24, cantidadPorEntrega: 60m,
+                                duracionDias: 365, fechaInicio: hoy.AddDays(-30), precio: 2150.00m)
                         ]
                     }
                 ]
@@ -107,6 +110,75 @@ namespace CuidapetApp.Data.Seed
             await context.SaveChangesAsync();
 
             logger.LogInformation("Seed demo: tutores de ejemplo {TutorId} y {TutorId2} creados en la clínica {ClinicaId}.", tutor.Id, tutor2.Id, clinica.Id);
+        }
+
+        private static async Task<User?> CrearVeterinarioDemoAsync(CuidapetContext context, Clinica clinica,
+            AppSettings settings, ILogger logger)
+        {
+            var email = settings.VeterinarioDemoEmail?.Trim().ToLowerInvariant();
+            if (string.IsNullOrWhiteSpace(email) || string.IsNullOrWhiteSpace(settings.VeterinarioDemoPassword))
+                return null;
+
+            var existente = await context.Users.FirstOrDefaultAsync(u => u.Email == email);
+            if (existente is not null) return existente;
+
+            var veterinario = new User
+            {
+                ClinicaId = clinica.Id,
+                Name = "Dra. Laura",
+                LastName = "Méndez",
+                Email = email,
+                PasswordHash = BCrypt.Net.BCrypt.HashPassword(settings.VeterinarioDemoPassword),
+                Role = UserRole.Veterinario,
+                IsActive = true,
+                CreatedAt = DateTime.UtcNow
+            };
+
+            context.Users.Add(veterinario);
+            await context.SaveChangesAsync();
+
+            logger.LogInformation("Seed demo: veterinario de demo {UserId} creado.", veterinario.Id);
+            return veterinario;
+        }
+
+        /// <summary>Receta y suscripción coherentes con el cálculo de la HU-003.</summary>
+        private static Suscripcion SuscripcionConReceta(int veterinarioId, DateTime ahora, string tratamiento, string producto,
+            decimal dosis, string unidad, int frecuenciaHoras, decimal cantidadPorEntrega, int duracionDias,
+            DateOnly fechaInicio, decimal precio)
+        {
+            var dias = PosologiaReceta.DiasPorEntrega(dosis, frecuenciaHoras, cantidadPorEntrega);
+            var receta = new Receta
+            {
+                VeterinarioId = veterinarioId,
+                Tratamiento = tratamiento,
+                Producto = producto,
+                DosisCantidad = dosis,
+                Unidad = unidad,
+                FrecuenciaHoras = frecuenciaHoras,
+                CantidadPorEntrega = cantidadPorEntrega,
+                DuracionDias = duracionDias,
+                FechaInicio = fechaInicio,
+                DiasPorEntrega = dias,
+                PrimeraReposicion = fechaInicio.AddDays(dias),
+                PrecioPorEntrega = precio,
+                CreatedAt = DateTime.UtcNow,
+                CreatedByUserId = veterinarioId
+            };
+
+            return new Suscripcion
+            {
+                Receta = receta,
+                Tratamiento = tratamiento,
+                Producto = producto,
+                Dosis = PosologiaReceta.TextoDosis(dosis, unidad, frecuenciaHoras),
+                Precio = precio,
+                FrecuenciaDias = dias,
+                FechaReposicion = receta.PrimeraReposicion,
+                FechaInicio = fechaInicio.ToDateTime(TimeOnly.MinValue),
+                FechaFin = receta.FechaFin.ToDateTime(TimeOnly.MinValue),
+                Estado = EstadoSuscripcion.Activa,
+                Cambios = [new CambioSuscripcion { Accion = AccionSuscripcion.Creada, UserId = veterinarioId, Fecha = DateTime.UtcNow }]
+            };
         }
     }
 }

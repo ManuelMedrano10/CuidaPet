@@ -4,6 +4,7 @@
     var isTutores = string.Equals(currentController, "Tutores", StringComparison.OrdinalIgnoreCase)
                  || string.Equals(currentController, "Mascotas", StringComparison.OrdinalIgnoreCase);
     var isPedidos = string.Equals(currentController, "Pedidos", StringComparison.OrdinalIgnoreCase);
+    var isRecetas = string.Equals(currentController, "Recetas", StringComparison.OrdinalIgnoreCase);
 
     var isAuthenticated = User.Identity?.IsAuthenticated == true;
     var userName = isAuthenticated && !string.IsNullOrWhiteSpace(User.Identity?.Name)
@@ -63,12 +64,12 @@
                         </span>
                     </a>
 
-                    <span class="cp-nav-item is-disabled" aria-disabled="true" title="Próximamente">
+                    <a asp-controller="Recetas" asp-action="Index" class="cp-nav-item @(isRecetas ? "is-active" : "")">
                         <span class="cp-nav-item-main">
                             <span class="material-symbols-outlined" aria-hidden="true">prescriptions</span>
                             <span>Recetas y Suscrip.</span>
                         </span>
-                    </span>
+                    </a>
 
                     <a asp-controller="Pedidos" asp-action="Index" class="cp-nav-item @(isPedidos ? "is-active" : "")">
                         <span class="cp-nav-item-main">

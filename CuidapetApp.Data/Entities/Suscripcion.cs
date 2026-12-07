@@ -1,3 +1,5 @@
+using CuidapetApp.Data.Entities.Enums;
+
 namespace CuidapetApp.Data.Entities
 {
     /// <summary>
@@ -20,9 +22,18 @@ namespace CuidapetApp.Data.Entities
         public DateTime FechaInicio { get; set; }
         public DateTime? FechaFin { get; set; }
 
-        /// <summary>false = suscripción cancelada.</summary>
-        public bool Activa { get; set; } = true;
+        /// <summary>Activa, pausada o cancelada (HU-003). Solo las activas reciben recordatorios y se pueden renovar.</summary>
+        public EstadoSuscripcion Estado { get; set; } = EstadoSuscripcion.Activa;
+
+        /// <summary>Atajo de lectura: la suscripción está activa (ni pausada ni cancelada). No se guarda en la base.</summary>
+        public bool Activa => Estado == EstadoSuscripcion.Activa;
         public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
+        public DateTime? UpdatedAt { get; set; }
+        public int? UpdatedByUserId { get; set; }
+
+        /// <summary>Receta que originó la suscripción (HU-003).</summary>
+        public int? RecetaId { get; set; }
+        public Receta? Receta { get; set; }
 
         //HU-001: datos del pedido de reposición
         public string Producto { get; set; } = string.Empty;
@@ -41,6 +52,7 @@ namespace CuidapetApp.Data.Entities
         //Navigation Properties
         public List<EnlaceRenovacion> Enlaces { get; set; } = [];
         public List<RecordatorioEnviado> Recordatorios { get; set; } = [];
+        public List<CambioSuscripcion> Cambios { get; set; } = [];
 
         public bool Vigente(DateTime ahora) =>
             Activa && FechaInicio <= ahora && (FechaFin is null || ahora < FechaFin);

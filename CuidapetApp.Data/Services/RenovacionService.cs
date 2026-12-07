@@ -20,6 +20,8 @@ namespace CuidapetApp.Data.Services
             "Este enlace corresponde a una reposición anterior que ya fue renovada.";
         public const string SuscripcionCancelada =
             "La suscripción de este tratamiento fue cancelada, por lo que no se puede renovar desde este enlace.";
+        public const string SuscripcionPausada =
+            "Su veterinario pausó este tratamiento, por lo que no se puede renovar desde este enlace por ahora.";
         public const string RecetaNoActiva =
             "La receta de este tratamiento ya no está activa. Su veterinario debe evaluarla antes de un nuevo pedido.";
         public const string ClinicaInactiva =
@@ -282,7 +284,9 @@ namespace CuidapetApp.Data.Services
             var clinica = suscripcion.Mascota!.Tutor!.Clinica;
 
             if (enlace.Usado) return EnlaceUsado;
-            if (!suscripcion.Activa) return SuscripcionCancelada;
+            // HU-003 RF-07: los enlaces de una suscripción pausada o cancelada no permiten compras.
+            if (suscripcion.Estado == EstadoSuscripcion.Cancelada) return SuscripcionCancelada;
+            if (suscripcion.Estado == EstadoSuscripcion.Pausada) return SuscripcionPausada;
             if (!suscripcion.Vigente(_fecha.Ahora)) return RecetaNoActiva;
             if (enlace.FechaReposicion != suscripcion.FechaReposicion) return EnlaceVencido;
             if (clinica is null || !clinica.Activa) return ClinicaInactiva;

@@ -1,5 +1,6 @@
 using CuidapetApp.Data.Context;
 using CuidapetApp.Data.Entities;
+using CuidapetApp.Data.Entities.Enums;
 using CuidapetApp.Data.Interfaces;
 using Microsoft.EntityFrameworkCore;
 
@@ -19,7 +20,7 @@ namespace CuidapetApp.Data.Repositories
                         .ThenInclude(t => t.Clinica)
                 .Include(s => s.Enlaces)
                 .Include(s => s.Recordatorios)
-                .Where(s => s.Activa)
+                .Where(s => s.Estado == EstadoSuscripcion.Activa)
                 .OrderBy(s => s.Id)
                 .ToListAsync();
         }

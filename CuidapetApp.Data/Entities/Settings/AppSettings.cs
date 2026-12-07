@@ -10,6 +10,10 @@ namespace CuidapetApp.Data.Entities.Settings
         public string? AdminInicialPassword { get; set; }
         public bool SeedDatosDemo { get; set; }
 
+        /// <summary>HU-003: usuario veterinario que se crea con los datos de demo (solo en desarrollo).</summary>
+        public string? VeterinarioDemoEmail { get; set; }
+        public string? VeterinarioDemoPassword { get; set; }
+
         //HU-001: Renovación de tratamiento continuo desde WhatsApp
 
         /// <summary>Dirección pública del sitio, para armar los enlaces de renovación que se envían por WhatsApp.</summary>

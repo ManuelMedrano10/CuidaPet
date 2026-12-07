@@ -28,6 +28,9 @@ namespace CuidapetApp.Data
             services.AddScoped<IRecordatorioService, RecordatorioService>();
             services.AddScoped<IRenovacionService, RenovacionService>();
             services.AddScoped<IPedidoService, PedidoService>();
+
+            //HU-003: Recetas de tratamientos continuos
+            services.AddScoped<IRecetaService, RecetaService>();
             #endregion
 
             #region Integraciones (simuladas: cambiar aquí por las implementaciones reales)
@@ -50,6 +53,7 @@ namespace CuidapetApp.Data
             services.AddTransient<IMascotaRepository, MascotaRepository>();
             services.AddTransient<ISuscripcionRepository, SuscripcionRepository>();
             services.AddTransient<IPedidoRepository, PedidoRepository>();
+            services.AddTransient<IRecetaRepository, RecetaRepository>();
             #endregion
         }
     }

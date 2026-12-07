@@ -1,0 +1,128 @@
+@model RecetaRequestDto
+@{
+    var mascota = (MascotaRecetasListItemDto)ViewBag.Mascota;
+    ViewData["Title"] = "Nueva receta";
+}
+
+<nav aria-label="breadcrumb">
+    <ol class="breadcrumb">
+        <li class="breadcrumb-item"><a asp-action="Index">Recetas</a></li>
+        <li class="breadcrumb-item"><a asp-action="Mascota" asp-route-id="@mascota.MascotaId">@mascota.Nombre</a></li>
+        <li class="breadcrumb-item active" aria-current="page">Nueva receta</li>
+    </ol>
+</nav>
+
+<h1 class="h3">Nueva receta para @mascota.Nombre</h1>
+<p class="text-muted">Tutor: @mascota.TutorNombre · @mascota.TutorTelefono</p>
+
+<form asp-action="Create" method="post" class="card shadow-sm" novalidate>
+    <div class="card-body">
+        <input type="hidden" asp-for="MascotaId" />
+        <div asp-validation-summary="ModelOnly" class="alert alert-danger py-2" role="alert"></div>
+
+        <div class="row g-3">
+            <div class="col-md-6">
+                <label asp-for="Producto" class="form-label"></label> <span class="text-danger">*</span>
+                <input asp-for="Producto" class="form-control" placeholder="Ej. Condroprotector articular 60 tabletas" />
+                <span asp-validation-for="Producto" class="text-danger small"></span>
+            </div>
+            <div class="col-md-6">
+                <label asp-for="Tratamiento" class="form-label"></label>
+                <input asp-for="Tratamiento" class="form-control" placeholder="Ej. Control de artritis" />
+                <span asp-validation-for="Tratamiento" class="text-danger small"></span>
+            </div>
+
+            <div class="col-6 col-md-3">
+                <label asp-for="DosisCantidad" class="form-label"></label> <span class="text-danger">*</span>
+                <input asp-for="DosisCantidad" type="number" step="0.01" min="0.01" class="form-control" />
+                <span asp-validation-for="DosisCantidad" class="text-danger small"></span>
+            </div>
+            <div class="col-6 col-md-3">
+                <label asp-for="Unidad" class="form-label"></label> <span class="text-danger">*</span>
+                <select asp-for="Unidad" class="form-select">
+                    <option value="">Elija…</option>
+                    @foreach (var unidad in PosologiaReceta.Unidades.Keys)
+                    {
+                        <option value="@unidad">@unidad</option>
+                    }
+                </select>
+                <span asp-validation-for="Unidad" class="text-danger small"></span>
+            </div>
+            <div class="col-md-6">
+                <label asp-for="FrecuenciaHoras" class="form-label"></label> <span class="text-danger">*</span>
+                <select asp-for="FrecuenciaHoras" class="form-select">
+                    <option value="">Elija…</option>
+                    @foreach (var f in PosologiaReceta.Frecuencias)
+                    {
+                        <option value="@f.Horas">@f.Texto</option>
+                    }
+                </select>
+                <span asp-validation-for="FrecuenciaHoras" class="text-danger small"></span>
+            </div>
+
+            <div class="col-6 col-md-3">
+                <label asp-for="CantidadPorEntrega" class="form-label"></label> <span class="text-danger">*</span>
+                <input asp-for="CantidadPorEntrega" type="number" step="0.01" min="0.01" class="form-control" />
+                <div class="form-text">Unidades que trae cada entrega.</div>
+                <span asp-validation-for="CantidadPorEntrega" class="text-danger small"></span>
+            </div>
+            <div class="col-6 col-md-3">
+                <label asp-for="DuracionDias" class="form-label"></label> <span class="text-danger">*</span>
+                <input asp-for="DuracionDias" type="number" min="1" class="form-control" />
+                <span asp-validation-for="DuracionDias" class="text-danger small"></span>
+            </div>
+            <div class="col-6 col-md-3">
+                <label asp-for="FechaInicio" class="form-label"></label> <span class="text-danger">*</span>
+                <input asp-for="FechaInicio" type="date" asp-format="{0:yyyy-MM-dd}" class="form-control" />
+                <span asp-validation-for="FechaInicio" class="text-danger small"></span>
+            </div>
+            <div class="col-6 col-md-3">
+                <label asp-for="PrecioPorEntrega" class="form-label"></label> <span class="text-danger">*</span>
+                <input asp-for="PrecioPorEntrega" type="number" step="0.01" min="0.01" class="form-control" />
+                <span asp-validation-for="PrecioPorEntrega" class="text-danger small"></span>
+            </div>
+
+            <div class="col-12">
+                <label asp-for="Indicaciones" class="form-label"></label>
+                <textarea asp-for="Indicaciones" class="form-control" rows="2"></textarea>
+                <span asp-validation-for="Indicaciones" class="text-danger small"></span>
+            </div>
+        </div>
+
+        <div class="alert alert-light border mt-3 mb-0" id="calculo" aria-live="polite">
+            Complete la dosis, la frecuencia y la cantidad por entrega para ver cuándo será la primera reposición.
+        </div>
+    </div>
+    <div class="card-footer d-flex justify-content-end gap-2">
+        <a class="btn btn-outline-secondary" asp-action="Mascota" asp-route-id="@mascota.MascotaId">Cancelar</a>
+        <button type="submit" class="btn btn-success">Guardar receta y activar suscripción</button>
+    </div>
+</form>
+
+@section Scripts {
+    <script>
+        // Vista previa del cálculo (RF-04). El cálculo que vale es el del servidor.
+        (function () {
+            const $ = id => document.getElementById(id);
+            const salida = $('calculo');
+            function calcular() {
+                const dosis = parseFloat($('DosisCantidad').value);
+                const horas = parseInt($('FrecuenciaHoras').value, 10);
+                const cantidad = parseFloat($('CantidadPorEntrega').value);
+                const duracion = parseInt($('DuracionDias').value, 10);
+                const inicio = $('FechaInicio').value;
+                if (!(dosis > 0 && horas > 0 && cantidad > 0 && inicio)) return;
+                const dias = Math.floor(cantidad * horas / (dosis * 24));
+                if (dias < 1) { salida.textContent = 'La cantidad por entrega no alcanza ni para un día.'; return; }
+                const fecha = new Date(inicio + 'T00:00:00');
+                fecha.setDate(fecha.getDate() + dias);
+                let texto = `Cada entrega alcanza para ${dias} días. Primera reposición: ${fecha.toLocaleDateString('es-DO')}.`;
+                if (duracion > 0 && dias >= duracion) texto += ' Una entrega cubre todo el tratamiento: no requiere suscripción.';
+                salida.textContent = texto;
+            }
+            ['DosisCantidad', 'FrecuenciaHoras', 'CantidadPorEntrega', 'DuracionDias', 'FechaInicio']
+                .forEach(id => $(id).addEventListener('input', calcular));
+            calcular();
+        })();
+    </script>
+}

@@ -105,7 +105,7 @@ static async Task InitializeDatabaseAsync(WebApplication app)
 
         if (settings.SeedDatosDemo && app.Environment.IsDevelopment())
         {
-            await DatosDemo.SeedAsync(context, logger);
+            await DatosDemo.SeedAsync(context, settings, logger);
         }
     }
     catch (Exception ex)

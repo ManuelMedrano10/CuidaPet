@@ -252,7 +252,7 @@ namespace CuidapetApp.Tests
         {
             using var e = new EscenarioHu001();
             var token = await e.EnviarPrimerRecordatorioAsync();
-            e.Suscripcion.Activa = false;
+            e.Suscripcion.Estado = EstadoSuscripcion.Cancelada;
             e.Context.SaveChanges();
 
             var resumen = await e.Renovacion.GetResumenAsync(token);
