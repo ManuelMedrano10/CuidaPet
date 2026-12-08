@@ -21,6 +21,7 @@ namespace CuidapetApp.Data
             services.AddScoped<IUserService, UserService>();
             services.AddScoped<ITutorService, TutorService>();
             services.AddScoped<IMascotaService, MascotaService>();
+            services.AddScoped<IInventarioService, InventarioService>();
             #endregion
         }
 
@@ -35,6 +36,7 @@ namespace CuidapetApp.Data
             services.AddTransient<IUserRepository, UserRepository>();
             services.AddTransient<ITutorRepository, TutorRepository>();
             services.AddTransient<IMascotaRepository, MascotaRepository>();
+            services.AddTransient<IInventarioRepository, InventarioRepository>();
             #endregion
         }
     }

@@ -15,6 +15,8 @@ namespace CuidapetApp.Data.Context
         public DbSet<Tutor> Tutores => Set<Tutor>();
         public DbSet<Mascota> Mascotas => Set<Mascota>();
         public DbSet<Suscripcion> Suscripciones => Set<Suscripcion>();
+        public DbSet<ProductoInventario> ProductosInventario => Set<ProductoInventario>();
+        public DbSet<MovimientoInventario> MovimientosInventario => Set<MovimientoInventario>();
 
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {
