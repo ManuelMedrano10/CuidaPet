@@ -7,7 +7,7 @@ namespace CuidapetApp.Web.Controllers
     {
         public IActionResult Index()
         {
-            return View();
+            return RedirectToAction("Index", "Tutores");
         }
 
         public IActionResult Privacy()

@@ -1,0 +1,54 @@
+@model MascotaRequestDto
+
+@{
+    ViewData["Title"] = "Registrar mascota";
+    var tutor = ViewBag.Tutor as TutorPerfilDto;
+}
+
+@section Styles {
+    <link rel="stylesheet" href="~/css/tutores.css" asp-append-version="true" />
+}
+
+@section PageHeader {
+    <header class="cp-page-header">
+        <div>
+            <a asp-controller="Tutores" asp-action="Details" asp-route-id="@Model.TutorId" class="cp-back-link">
+                <span class="material-symbols-outlined" aria-hidden="true">arrow_back</span>
+                <span>Volver al perfil del tutor</span>
+            </a>
+            <div class="cp-page-title-row">
+                <h1 class="cp-page-title">Agregar mascota</h1>
+                <img src="~/img/icon-bone.svg" alt="" aria-hidden="true" class="tutores-header-icon" />
+            </div>
+            <p class="cp-page-subtitle">Registra una nueva mascota en el expediente del tutor.</p>
+        </div>
+    </header>
+}
+
+<section class="cp-card cp-form-card">
+    <form asp-controller="Mascotas" asp-action="Create" method="post" class="cp-form-stack">
+        <input asp-for="TutorId" type="hidden" />
+
+        @if (tutor is not null)
+        {
+            <div class="tutor-context-chip">
+                <span class="material-symbols-outlined" aria-hidden="true">person</span>
+                <span>Tutor: <strong>@tutor.Nombre</strong> · <span class="cp-mono">@tutor.TelefonoWhatsApp</span></span>
+            </div>
+        }
+
+        <partial name="_MascotaForm" model="Model" />
+
+        <div class="cp-form-actions">
+            <a asp-controller="Tutores" asp-action="Details" asp-route-id="@Model.TutorId" class="cp-btn-secondary">Cancelar</a>
+            <button type="submit" class="cp-btn-primary">
+                <span class="material-symbols-outlined" aria-hidden="true">pets</span>
+                <span>Guardar mascota</span>
+            </button>
+        </div>
+    </form>
+</section>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

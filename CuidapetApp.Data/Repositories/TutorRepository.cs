@@ -18,6 +18,7 @@ namespace CuidapetApp.Data.Repositories
             var tutores = await _context.Tutores
                 .AsNoTracking()
                 .Include(t => t.Mascotas)
+                    .ThenInclude(m => m.Suscripciones)
                 .Where(t => t.ClinicaId == clinicaId)
                 .ToListAsync();
 

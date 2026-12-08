@@ -1,0 +1,42 @@
+@model TutorRequestDto
+
+<div asp-validation-summary="ModelOnly"></div>
+
+<div class="cp-field">
+    <label asp-for="Nombre" class="cp-label">Nombre completo</label>
+    <div class="cp-input-group">
+        <span class="material-symbols-outlined cp-input-icon" aria-hidden="true">person</span>
+        <input asp-for="Nombre"
+               class="cp-input cp-input--with-icon"
+               placeholder="Ej. Camila Marte"
+               autocomplete="name" />
+    </div>
+    <span asp-validation-for="Nombre"></span>
+</div>
+
+<div class="cp-field">
+    <label asp-for="TelefonoWhatsApp" class="cp-label">Teléfono de WhatsApp</label>
+    <div class="cp-input-group">
+        <span class="material-symbols-outlined cp-input-icon" aria-hidden="true">call</span>
+        <input asp-for="TelefonoWhatsApp"
+               type="tel"
+               class="cp-input cp-input--with-icon cp-mono"
+               placeholder="+1 809-555-0142"
+               autocomplete="tel" />
+    </div>
+    <span class="cp-field-hint">Registro único por clínica. Se usará para enviar recordatorios por WhatsApp.</span>
+    <span asp-validation-for="TelefonoWhatsApp"></span>
+</div>
+
+<div class="cp-field">
+    <label asp-for="Email" class="cp-label">Correo electrónico (opcional)</label>
+    <div class="cp-input-group">
+        <span class="material-symbols-outlined cp-input-icon" aria-hidden="true">mail</span>
+        <input asp-for="Email"
+               type="email"
+               class="cp-input cp-input--with-icon"
+               placeholder="camila.marte@gmail.com"
+               autocomplete="email" />
+    </div>
+    <span asp-validation-for="Email"></span>
+</div>

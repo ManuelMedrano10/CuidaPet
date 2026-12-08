@@ -1,0 +1,86 @@
+﻿:root {
+    /* marca y acciones */
+    --cp-primary: #2D6950;
+    --cp-on-primary: #FFFFFF;
+    --cp-primary-container: #C7EBD8;
+    --cp-on-primary-container: #0D3B26;
+
+    --cp-secondary: #4B58A8;
+    --cp-on-secondary: #FFFFFF;
+    --cp-secondary-container: #DCE1FF;
+    --cp-on-secondary-container: #1E2A78;
+
+    --cp-tertiary: #7F5259;
+    --cp-on-tertiary: #FFFFFF;
+    --cp-tertiary-container: #FADCE0;
+    --cp-on-tertiary-container: #56212A;
+
+    /* estados */
+    --cp-success: #2D6950;
+    --cp-success-container: #C7EBD8;
+    --cp-on-success-container: #0D3B26;
+
+    --cp-warning: #8F5B00;
+    --cp-warning-container: #FFF2B8;
+    --cp-on-warning-container: #4A3A00;
+
+    --cp-danger: #BA1A1A;
+    --cp-danger-bg: #FFDAD6;
+    --cp-on-danger-container: #93000A;
+
+    /* pasteles / roles */
+    --cp-pastel-mint: #C7EBD8;
+    --cp-on-pastel-mint: #0D3B26;
+    --cp-pastel-lavender: #DCE1FF;
+    --cp-on-pastel-lavender: #1E2A78;
+    --cp-pastel-blush: #FADCE0;
+    --cp-on-pastel-blush: #56212A;
+    --cp-pastel-butter: #FFF2B8;
+    --cp-on-pastel-butter: #4A3A00;
+
+    --cp-role-vet-bg: rgba(199, 235, 216, 0.7);
+    --cp-role-vet-text: #0D3B26;
+    --cp-role-recep-bg: rgba(220, 225, 255, 0.7);
+    --cp-role-recep-text: #1E2A78;
+    --cp-role-admin-bg: rgba(250, 220, 224, 0.7);
+    --cp-role-admin-text: #56212A;
+
+    /* fondos y superficies */
+    --cp-bg: #FCF9F4;
+    --cp-surface: #FFFFFF;
+    --cp-surface-input: #F6F3EE;
+    --cp-surface-container: #F0EDE9;
+    --cp-surface-container-high: #EBE8E3;
+    --cp-surface-variant: #DBE5DD;
+
+    /* bordes y textos */
+    --cp-border: #BFC9C2;
+    --cp-outline: #707973;
+    --cp-text: #1C1C19;
+    --cp-text-muted: #404943;
+    --cp-text-on-primary: #FFFFFF;
+    --cp-link: #4B58A8;
+
+    /* tipografía */
+    --cp-font-serif: 'PT Serif', Georgia, serif;
+    --cp-font-sans: 'PT Sans', system-ui, -apple-system, sans-serif;
+    --cp-font-mono: 'Spline Sans Mono', monospace;
+
+    /* radios de borde */
+    --cp-radius-sm: 6px;
+    --cp-radius-default: 10px;
+    --cp-radius-input: 12px;
+    --cp-radius-lg: 16px;
+    --cp-radius-card: 24px;
+    --cp-radius-pill: 9999px;
+
+    /* espaciados */
+    --cp-space-xs: 4px;
+    --cp-space-sm: 8px;
+    --cp-space-md: 16px;
+    --cp-space-lg: 24px;
+    --cp-space-xl: 32px;
+
+    /* transiciones */
+    --cp-transition-fast: 120ms ease-out;
+}
