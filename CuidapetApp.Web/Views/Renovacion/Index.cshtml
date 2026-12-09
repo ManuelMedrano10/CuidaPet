@@ -1,91 +1,195 @@
 @model RenovacionEntregaRequestDto
+
 @{
     var resumen = (RenovacionResumenDto)ViewBag.Resumen;
     ViewData["Title"] = "Renovar tratamiento";
     Layout = "_AuthLayout";
 }
 
-<div class="row justify-content-center">
-    <div class="col-lg-7">
-        <h1 class="h4 mb-1">Hola, @resumen.TutorNombre</h1>
-        <p class="text-muted">Renueve el tratamiento de <strong>@resumen.MascotaNombre</strong> con @resumen.ClinicaNombre.</p>
+@section Styles {
+    <link rel="stylesheet" href="~/css/renovacion.css" asp-append-version="true" />
+}
 
-        <div class="card shadow-sm mb-4">
-            <div class="card-header bg-success text-white">Resumen del pedido</div>
-            <div class="card-body">
-                <dl class="row mb-0">
-                    <dt class="col-sm-4">Mascota</dt>
-                    <dd class="col-sm-8">@resumen.MascotaNombre</dd>
-
-                    <dt class="col-sm-4">Tratamiento</dt>
-                    <dd class="col-sm-8">@resumen.Tratamiento</dd>
-
-                    <dt class="col-sm-4">Producto</dt>
-                    <dd class="col-sm-8">@resumen.Producto</dd>
-
-                    <dt class="col-sm-4">Dosis</dt>
-                    <dd class="col-sm-8">@resumen.Dosis</dd>
-
-                    <dt class="col-sm-4">Fecha de reposición</dt>
-                    <dd class="col-sm-8">@resumen.FechaReposicion.ToString("dd/MM/yyyy")</dd>
-
-                    <dt class="col-sm-4">Precio</dt>
-                    <dd class="col-sm-8 fs-5 fw-semibold">@FormatoLocal.Moneda(resumen.Precio)</dd>
-                </dl>
+<div class="renov-shell">
+    <!-- Top Header -->
+    <header class="renov-header">
+        <div class="renov-brand">
+            <div class="renov-logo" aria-hidden="true">
+                <span class="material-symbols-outlined">pets</span>
+            </div>
+            <div>
+                <span class="cp-serif renov-brand-name">Cuidapet</span>
+                <span class="renov-brand-sub">@resumen.ClinicaNombre</span>
             </div>
         </div>
 
-        <form asp-action="Pagar" method="post" class="card shadow-sm" novalidate>
-            <div class="card-header">Entrega</div>
-            <div class="card-body">
-                <input type="hidden" asp-for="Token" />
-                <div asp-validation-summary="ModelOnly" class="alert alert-danger py-2" role="alert"></div>
+        <span class="cp-pill cp-pill-recep" role="status">
+            <span class="material-symbols-outlined" aria-hidden="true">verified</span>
+            <span>Enlace seguro</span>
+        </span>
+    </header>
 
-                <fieldset class="mb-3">
-                    <legend class="form-label fs-6">¿Cómo desea recibirlo?</legend>
-                    @foreach (var tipo in Enum.GetValues<TipoEntrega>())
-                    {
-                        <div class="form-check">
-                            <input class="form-check-input" type="radio" asp-for="TipoEntrega" value="@tipo" id="entrega-@tipo" />
-                            <label class="form-check-label" for="entrega-@tipo">@tipo.Texto()</label>
-                        </div>
-                    }
-                    <span asp-validation-for="TipoEntrega" class="text-danger small"></span>
-                </fieldset>
+    <form asp-controller="Renovacion" asp-action="Pagar" method="post" novalidate>
+        <input type="hidden" asp-for="Token" />
 
-                <div class="mb-3" id="bloque-direccion">
-                    <label asp-for="DireccionEntrega" class="form-label"></label>
-                    <textarea asp-for="DireccionEntrega" class="form-control" rows="2" placeholder="Calle, número, sector, ciudad"></textarea>
-                    <span asp-validation-for="DireccionEntrega" class="text-danger small"></span>
+        <div class="renov-body">
+            <!-- Saludo -->
+            <section class="renov-greeting">
+                <div class="renov-greeting-top">
+                    <span class="cp-pill cp-pill-admin">
+                        <span class="material-symbols-outlined" aria-hidden="true">pets</span>
+                        <span>Cuidado continuo para @resumen.MascotaNombre</span>
+                    </span>
+
+                    <svg width="56" height="24" viewBox="0 0 56 24" fill="none" aria-hidden="true" class="renov-paw-accent">
+                        <circle cx="10" cy="14" r="3.5" fill="currentColor"></circle>
+                        <circle cx="6" cy="8" r="1.8" fill="currentColor"></circle>
+                        <circle cx="10" cy="6" r="1.8" fill="currentColor"></circle>
+                        <circle cx="14" cy="8" r="1.8" fill="currentColor"></circle>
+                        <circle cx="30" cy="10" r="3.5" fill="currentColor"></circle>
+                        <circle cx="26" cy="4" r="1.8" fill="currentColor"></circle>
+                        <circle cx="30" cy="2" r="1.8" fill="currentColor"></circle>
+                        <circle cx="34" cy="4" r="1.8" fill="currentColor"></circle>
+                        <circle cx="48" cy="15" r="3" fill="currentColor"></circle>
+                        <circle cx="45" cy="10" r="1.5" fill="currentColor"></circle>
+                        <circle cx="49" cy="9" r="1.5" fill="currentColor"></circle>
+                        <circle cx="52" cy="11" r="1.5" fill="currentColor"></circle>
+                    </svg>
                 </div>
 
-                <div class="mb-3">
-                    <label asp-for="FechaEntrega" class="form-label">Fecha deseada de entrega o retiro</label>
-                    <input asp-for="FechaEntrega" type="date" asp-format="{0:yyyy-MM-dd}" class="form-control"
-                           min="@resumen.FechaEntregaMinima.ToString("yyyy-MM-dd")"
-                           max="@resumen.FechaEntregaMaxima.ToString("yyyy-MM-dd")" />
-                    <span asp-validation-for="FechaEntrega" class="text-danger small"></span>
-                </div>
-
-                <button type="submit" class="btn btn-success w-100 btn-lg">Pagar @FormatoLocal.Moneda(resumen.Precio) con tarjeta</button>
-                <p class="text-muted small mt-2 mb-0 text-center">
-                    El pago se procesa de forma segura en Azul / CardNET. Cuidapet no guarda los datos de su tarjeta.
+                <h1 class="renov-title">Tu renovación está lista, @resumen.TutorNombre</h1>
+                <p class="renov-subtitle">
+                    Confirma el tratamiento de <strong>@resumen.MascotaNombre</strong> y elige cómo prefieres recibirlo.
                 </p>
-            </div>
-        </form>
-    </div>
+            </section>
+
+            <div asp-validation-summary="ModelOnly"></div>
+
+            <!-- Tarjeta de resumen médico -->
+            <article class="renov-card">
+                <div class="renov-pet-row">
+                    <img src="~/img/icon-pet-dog.svg" alt="@resumen.MascotaNombre" class="renov-pet-avatar" />
+                    <div class="renov-pet-info">
+                        <h2 class="renov-pet-name">@resumen.MascotaNombre</h2>
+                        <p class="renov-pet-sub">@resumen.Tratamiento</p>
+                    </div>
+                </div>
+
+                <div class="renov-med-box">
+                    <div class="renov-med-head">
+                        <div>
+                            <span class="renov-med-eyebrow">Medicamento recetado</span>
+                            <span class="renov-med-name">@resumen.Producto</span>
+                        </div>
+                        <span class="material-symbols-outlined renov-med-icon" aria-hidden="true">medication</span>
+                    </div>
+
+                    <div class="renov-med-grid">
+                        <div>
+                            <span class="renov-med-label">Dosis indicada</span>
+                            <span class="renov-med-val">@resumen.Dosis</span>
+                        </div>
+                        <div>
+                            <span class="renov-med-label">Reposición</span>
+                            <span class="cp-mono renov-med-val">@resumen.FechaReposicion.ToString("dd/MM/yyyy")</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="renov-price-row">
+                    <span class="renov-subtitle">Costo total del tratamiento</span>
+                    <span class="renov-price-value">@FormatoLocal.Moneda(resumen.Precio)</span>
+                </div>
+            </article>
+
+            <!-- Selector de logística -->
+            <section class="renov-options" aria-labelledby="logistics-title">
+                <h2 id="logistics-title" class="renov-section-title">¿Cómo deseas recibirlo?</h2>
+
+                @foreach (var tipo in Enum.GetValues<TipoEntrega>())
+                {
+                    var esDomicilio = tipo == TipoEntrega.Domicilio;
+                    <label for="entrega-@tipo" class="renov-option-card" data-option-card="@tipo">
+                        <div class="renov-option-head">
+                            <input class="renov-option-radio" type="radio" asp-for="TipoEntrega" value="@tipo" id="entrega-@tipo" />
+                            <div class="renov-option-content">
+                                <div class="renov-option-top">
+                                    <span class="renov-option-name">@tipo.Texto()</span>
+                                    <span class="cp-pill @(esDomicilio ? "cp-pill-recep" : "cp-pill-vet")">
+                                        @(esDomicilio ? "Mensajería" : "Gratis")
+                                    </span>
+                                </div>
+                                <p class="renov-option-desc">
+                                    @(esDomicilio
+                                        ? "Entrega directa en la dirección que nos indiques."
+                                        : "Retiro directo en recepción de la clínica.")
+                                </p>
+                            </div>
+                        </div>
+                    </label>
+                }
+                <span asp-validation-for="TipoEntrega"></span>
+
+                <div class="renov-card">
+                    <div id="bloque-direccion" class="cp-field">
+                        <label asp-for="DireccionEntrega" class="cp-label">Dirección y referencia</label>
+                        <textarea asp-for="DireccionEntrega" class="cp-input" style="height:auto; min-height:72px; padding:10px 14px;"
+                                  rows="2" placeholder="Calle, número, apartamento, sector y ciudad"></textarea>
+                        <span asp-validation-for="DireccionEntrega"></span>
+                    </div>
+
+                    <div class="cp-field">
+                        <label asp-for="FechaEntrega" class="cp-label">Fecha deseada de entrega o retiro</label>
+                        <input asp-for="FechaEntrega" type="date" asp-format="{0:yyyy-MM-dd}" class="cp-input cp-mono"
+                               min="@resumen.FechaEntregaMinima.ToString("yyyy-MM-dd")"
+                               max="@resumen.FechaEntregaMaxima.ToString("yyyy-MM-dd")" />
+                        <span asp-validation-for="FechaEntrega"></span>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Resumen de pago -->
+            <section class="renov-summary-box">
+                <div class="renov-summary-row">
+                    <span>Medicamento</span>
+                    <span class="cp-mono">@FormatoLocal.Moneda(resumen.Precio)</span>
+                </div>
+                <div class="renov-summary-total">
+                    <span>Total a pagar</span>
+                    <span class="cp-mono">@FormatoLocal.Moneda(resumen.Precio)</span>
+                </div>
+                <div class="renov-security-note">
+                    <span class="material-symbols-outlined" aria-hidden="true">lock</span>
+                    <span>Pago seguro procesado por Azul / CardNET. Cuidapet no guarda los datos de su tarjeta.</span>
+                </div>
+            </section>
+        </div>
+
+        <footer class="renov-footer">
+            <button type="submit" class="cp-btn-indigo">
+                <span class="material-symbols-outlined" aria-hidden="true">credit_card</span>
+                <span>Pagar @FormatoLocal.Moneda(resumen.Precio) con Azul / CardNET</span>
+            </button>
+        </footer>
+    </form>
 </div>
 
 @section Scripts {
+    <partial name="_ValidationScriptsPartial" />
     <script>
         (function () {
             const bloque = document.getElementById('bloque-direccion');
             const radios = document.querySelectorAll('input[name="TipoEntrega"]');
+            const cards = document.querySelectorAll('[data-option-card]');
+
             function actualizar() {
                 const elegido = document.querySelector('input[name="TipoEntrega"]:checked');
-                bloque.hidden = !elegido || elegido.value !== '@TipoEntrega.Domicilio';
+                const valor = elegido ? elegido.value : '';
+                if (bloque) bloque.hidden = valor !== '@TipoEntrega.Domicilio';
+                cards.forEach((c) => c.classList.toggle('is-selected', c.dataset.optionCard === valor));
             }
-            radios.forEach(r => r.addEventListener('change', actualizar));
+
+            radios.forEach((r) => r.addEventListener('change', actualizar));
             actualizar();
         })();
     </script>

@@ -1,51 +1,126 @@
 @model RenovacionResponseDto
+
 @{
-    ViewData["Title"] = "Pedido confirmado";
+    ViewData["Title"] = "Comprobante de Renovación";
     Layout = "_AuthLayout";
+
+    var esDomicilio = Model.TipoEntrega == TipoEntrega.Domicilio;
+    var digitosClinica = string.IsNullOrWhiteSpace(Model.ClinicaTelefono)
+        ? ""
+        : new string(Model.ClinicaTelefono.Where(char.IsDigit).ToArray());
+    var whatsappUrl = string.IsNullOrEmpty(digitosClinica) ? "https://wa.me/" : $"https://wa.me/{digitosClinica}";
 }
 
-<div class="row justify-content-center">
-    <div class="col-lg-6">
-        <div class="card shadow-sm border-success mt-3">
-            <div class="card-body p-4">
-                <div class="text-center">
-                    <div class="display-6">✅</div>
-                    <h1 class="h4 mt-2">¡Pago aprobado!</h1>
-                    <p class="text-muted">Le enviamos la confirmación por WhatsApp.</p>
-                </div>
+@section Styles {
+    <link rel="stylesheet" href="~/css/renovacion.css" asp-append-version="true" />
+}
 
-                <dl class="row mb-0 mt-3">
-                    <dt class="col-sm-5">Número de pedido</dt>
-                    <dd class="col-sm-7 fw-semibold">@Model.NumeroPedido</dd>
-
-                    <dt class="col-sm-5">Producto</dt>
-                    <dd class="col-sm-7">@Model.Producto para @Model.MascotaNombre</dd>
-
-                    <dt class="col-sm-5">Total pagado</dt>
-                    <dd class="col-sm-7">@FormatoLocal.Moneda(Model.Monto)</dd>
-
-                    <dt class="col-sm-5">@(Model.TipoEntrega?.Texto())</dt>
-                    <dd class="col-sm-7">
-                        @Model.FechaEntrega?.ToString("dd/MM/yyyy")
-                        @if (!string.IsNullOrEmpty(Model.DireccionEntrega))
-                        {
-                            <br /><span class="text-muted">@Model.DireccionEntrega</span>
-                        }
-                    </dd>
-
-                    <dt class="col-sm-5">Próxima reposición</dt>
-                    <dd class="col-sm-7">@Model.ProximaReposicion?.ToString("dd/MM/yyyy")</dd>
-                </dl>
-
-                @if (!string.IsNullOrEmpty(Model.ClinicaNombre))
-                {
-                    <hr />
-                    <p class="small text-muted mb-0">
-                        @Model.ClinicaNombre
-                        @if (!string.IsNullOrEmpty(Model.ClinicaTelefono)) { <text> · 📞 @Model.ClinicaTelefono</text> }
-                    </p>
-                }
+<div class="renov-shell">
+    <!-- Top Header -->
+    <header class="renov-header">
+        <div class="renov-brand">
+            <div class="renov-logo" aria-hidden="true">
+                <span class="material-symbols-outlined">pets</span>
             </div>
+            <div>
+                <span class="cp-serif renov-brand-name">Cuidapet</span>
+                <span class="renov-brand-sub">@(Model.ClinicaNombre ?? "Clínica Veterinaria")</span>
+            </div>
+        </div>
+        <span class="cp-pill cp-pill-vet cp-mono">@Model.NumeroPedido</span>
+    </header>
+
+    <div class="renov-body">
+        <!-- Confirmation Hero -->
+        <section class="renov-hero-ok">
+            <svg width="28" height="28" viewBox="0 0 28 28" fill="none" aria-hidden="true" class="renov-hero-paw-tl">
+                <circle cx="14" cy="18" r="5" fill="currentColor"></circle>
+                <circle cx="7" cy="11" r="2.5" fill="currentColor"></circle>
+                <circle cx="12" cy="7" r="2.5" fill="currentColor"></circle>
+                <circle cx="18" cy="7" r="2.5" fill="currentColor"></circle>
+                <circle cx="22" cy="12" r="2.5" fill="currentColor"></circle>
+            </svg>
+            <svg width="24" height="24" viewBox="0 0 28 28" fill="none" aria-hidden="true" class="renov-hero-paw-br">
+                <circle cx="14" cy="18" r="5" fill="currentColor"></circle>
+                <circle cx="7" cy="11" r="2.5" fill="currentColor"></circle>
+                <circle cx="12" cy="7" r="2.5" fill="currentColor"></circle>
+                <circle cx="18" cy="7" r="2.5" fill="currentColor"></circle>
+                <circle cx="22" cy="12" r="2.5" fill="currentColor"></circle>
+            </svg>
+
+            <div class="renov-hero-badge-wrap">
+                <div class="renov-hero-circle" aria-hidden="true">
+                    <span class="material-symbols-outlined">check_circle</span>
+                </div>
+                <span class="renov-hero-mini-paw" aria-hidden="true">
+                    <span class="material-symbols-outlined">pets</span>
+                </span>
+            </div>
+
+            <h1 class="cp-serif renov-hero-title">¡Pago aprobado!</h1>
+            <p class="renov-hero-text">
+                La renovación del tratamiento de <strong>@Model.MascotaNombre</strong> fue confirmada por Azul / CardNET. Ya notificamos a la clínica para su despacho.
+            </p>
+        </section>
+
+        <!-- Delivery Summary Card -->
+        <article class="renov-card">
+            <div class="renov-delivery-head">
+                <div class="renov-delivery-icon" aria-hidden="true">
+                    <span class="material-symbols-outlined">@(esDomicilio ? "local_shipping" : "storefront")</span>
+                </div>
+                <div>
+                    <span class="renov-med-label">@(esDomicilio ? "Fecha estimada de entrega" : "Fecha de retiro en clínica")</span>
+                    <span class="renov-med-name">@(Model.FechaEntrega?.ToString("dd MMM yyyy") ?? "Por confirmar")</span>
+                </div>
+            </div>
+
+            <dl class="renov-dl">
+                <div class="renov-dl-row">
+                    <dt>Mascota</dt>
+                    <dd><strong>@Model.MascotaNombre</strong></dd>
+                </div>
+                <div class="renov-dl-row">
+                    <dt>Tratamiento</dt>
+                    <dd>@Model.Producto</dd>
+                </div>
+                @if (!string.IsNullOrEmpty(Model.DireccionEntrega))
+                {
+                    <div class="renov-dl-row">
+                        <dt>Dirección</dt>
+                        <dd>@Model.DireccionEntrega</dd>
+                    </div>
+                }
+                <div class="renov-dl-row">
+                    <dt>Total pagado</dt>
+                    <dd class="renov-price-value">@FormatoLocal.Moneda(Model.Monto)</dd>
+                </div>
+            </dl>
+        </article>
+
+        <!-- Next Reminder Info -->
+        @if (Model.ProximaReposicion.HasValue)
+        {
+            <div class="renov-reminder-box">
+                <span class="material-symbols-outlined" aria-hidden="true">notifications_active</span>
+                <p>
+                    Te enviaremos tu próximo recordatorio por WhatsApp el
+                    <strong>@Model.ProximaReposicion.Value.ToString("dd MMM yyyy")</strong>.
+                </p>
+            </div>
+        }
+
+        <!-- Actions -->
+        <div class="renov-actions">
+            <a href="@whatsappUrl" target="_blank" rel="noopener noreferrer" class="cp-btn-primary">
+                <span class="material-symbols-outlined" aria-hidden="true">chat</span>
+                <span>Volver a WhatsApp</span>
+            </a>
+
+            <button type="button" class="cp-btn-secondary" onclick="window.print()">
+                <span class="material-symbols-outlined" aria-hidden="true">download</span>
+                <span>Descargar recibo</span>
+            </button>
         </div>
     </div>
 </div>

@@ -1,0 +1,628 @@
+/* Contenedor móvil centrado para flujo público del tutor */
+.renov-shell {
+    width: 100%;
+    max-width: 440px;
+    background-color: var(--cp-bg);
+    border: 1px solid var(--cp-border);
+    border-radius: var(--cp-radius-card);
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+}
+
+.renov-header {
+    padding: 18px 20px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    background-color: rgba(199, 235, 216, 0.45);
+    border-bottom: 1px solid var(--cp-border);
+}
+
+.renov-brand {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-width: 0;
+}
+
+.renov-logo {
+    width: 38px;
+    height: 38px;
+    border-radius: 50%;
+    background-color: var(--cp-pastel-mint);
+    border: 1px solid var(--cp-border);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+}
+
+.renov-logo .material-symbols-outlined {
+    color: var(--cp-on-pastel-mint);
+    font-variation-settings: 'FILL' 1;
+}
+
+.renov-brand-name {
+    display: block;
+    font-size: 16px;
+    line-height: 20px;
+    font-weight: 700;
+    color: var(--cp-text);
+}
+
+.renov-brand-sub {
+    display: block;
+    font-size: 12px;
+    line-height: 16px;
+    font-weight: 700;
+    color: var(--cp-text-muted);
+}
+
+.renov-body {
+    padding: 20px;
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+}
+
+/* Saludo */
+.renov-greeting {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+
+.renov-greeting-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+}
+
+.renov-paw-accent {
+    color: var(--cp-pastel-blush);
+    flex-shrink: 0;
+}
+
+.renov-title {
+    font-size: 28px;
+    line-height: 34px;
+    letter-spacing: -0.25px;
+    margin: 4px 0 0;
+}
+
+.renov-subtitle {
+    margin: 0;
+    font-size: 14px;
+    line-height: 20px;
+    color: var(--cp-text-muted);
+}
+
+/* Tarjeta de resumen médico */
+.renov-card {
+    background-color: var(--cp-surface);
+    border: 1px solid var(--cp-border);
+    border-radius: var(--cp-radius-lg);
+    padding: 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+}
+
+.renov-pet-row {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+}
+
+.renov-pet-avatar {
+    width: 60px;
+    height: 60px;
+    border-radius: 50%;
+    flex-shrink: 0;
+}
+
+.renov-pet-info {
+    flex: 1;
+    min-width: 0;
+}
+
+.renov-pet-name {
+    font-family: var(--cp-font-sans);
+    font-size: 18px;
+    line-height: 24px;
+    font-weight: 700;
+    margin: 0;
+}
+
+.renov-pet-sub {
+    margin: 2px 0 0;
+    font-size: 13px;
+    color: var(--cp-text-muted);
+}
+
+.renov-med-box {
+    background-color: rgba(199, 235, 216, 0.35);
+    border: 1px solid rgba(191, 201, 194, 0.7);
+    border-radius: var(--cp-radius-input);
+    padding: 14px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.renov-med-head {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 8px;
+}
+
+.renov-med-eyebrow {
+    display: block;
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--cp-on-pastel-mint);
+}
+
+.renov-med-name {
+    display: block;
+    font-size: 16px;
+    line-height: 22px;
+    font-weight: 700;
+    color: var(--cp-text);
+}
+
+.renov-med-icon {
+    font-size: 20px;
+    color: var(--cp-primary);
+}
+
+.renov-med-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+    padding-top: 8px;
+    border-top: 1px solid rgba(191, 201, 194, 0.7);
+}
+
+.renov-med-label {
+    display: block;
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--cp-text-muted);
+}
+
+.renov-med-val {
+    display: block;
+    font-size: 14px;
+    color: var(--cp-text);
+}
+
+.renov-price-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding-top: 2px;
+}
+
+.renov-price-value {
+    font-family: var(--cp-font-mono);
+    font-size: 18px;
+    font-weight: 500;
+    color: var(--cp-primary);
+}
+
+/* Selector de logística */
+.renov-section-title {
+    font-size: 20px;
+    line-height: 26px;
+    margin: 0;
+}
+
+.renov-options {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+.renov-option-card {
+    background-color: var(--cp-surface);
+    border: 1px solid var(--cp-border);
+    border-radius: var(--cp-radius-lg);
+    padding: 14px 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    cursor: pointer;
+    transition: border-color var(--cp-transition-fast), box-shadow var(--cp-transition-fast);
+}
+
+.renov-option-card.is-selected {
+    border: 2px solid var(--cp-primary);
+}
+
+.renov-option-head {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+}
+
+.renov-option-radio {
+    margin-top: 3px;
+    accent-color: var(--cp-primary);
+    width: 16px;
+    height: 16px;
+    flex-shrink: 0;
+}
+
+.renov-option-content {
+    flex: 1;
+    min-width: 0;
+}
+
+.renov-option-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+}
+
+.renov-option-name {
+    font-size: 15px;
+    font-weight: 700;
+    color: var(--cp-text);
+}
+
+.renov-option-desc {
+    margin: 2px 0 0;
+    font-size: 13px;
+    color: var(--cp-text-muted);
+}
+
+.renov-conditional {
+    padding-top: 12px;
+    border-top: 1px solid var(--cp-border);
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+/* Resumen de pago lavanda */
+.renov-summary-box {
+    background-color: rgba(220, 225, 255, 0.35);
+    border: 1px solid var(--cp-border);
+    border-radius: var(--cp-radius-lg);
+    padding: 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.renov-summary-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    font-size: 14px;
+    color: var(--cp-text-muted);
+}
+
+.renov-summary-total {
+    padding-top: 10px;
+    border-top: 1px solid var(--cp-border);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 16px;
+    font-weight: 700;
+    color: var(--cp-text);
+}
+
+.renov-summary-total .cp-mono {
+    font-size: 18px;
+    color: var(--cp-on-pastel-lavender);
+}
+
+.renov-security-note {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--cp-text-muted);
+}
+
+.renov-security-note .material-symbols-outlined {
+    color: var(--cp-secondary);
+    font-size: 16px;
+}
+
+/* Botón CTA secundario (Azul / CardNET) */
+.renov-footer {
+    background-color: var(--cp-surface);
+    border-top: 1px solid var(--cp-border);
+    padding: 16px 20px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.cp-btn-indigo {
+    width: 100%;
+    height: 46px;
+    padding: 0 24px;
+    border: none;
+    border-radius: var(--cp-radius-pill);
+    background-color: var(--cp-secondary);
+    color: var(--cp-on-secondary);
+    font-family: var(--cp-font-sans);
+    font-size: 14px;
+    font-weight: 700;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    cursor: pointer;
+    text-decoration: none;
+    transition: opacity var(--cp-transition-fast);
+}
+
+.cp-btn-indigo:hover {
+    opacity: 0.94;
+    color: var(--cp-on-secondary);
+}
+
+/* Confirmación y NoDisponible */
+.renov-status-hero {
+    text-align: center;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+}
+
+.renov-status-circle {
+    width: 56px;
+    height: 56px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.renov-status-circle .material-symbols-outlined {
+    font-size: 28px;
+}
+
+.renov-status-circle--ok {
+    background-color: var(--cp-pastel-mint);
+    color: var(--cp-on-pastel-mint);
+}
+
+.renov-status-circle--warn {
+    background-color: var(--cp-pastel-butter);
+    color: var(--cp-on-pastel-butter);
+}
+
+.renov-dl {
+    margin: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.renov-dl-row {
+    display: flex;
+    justify-content: space-between;
+    gap: 12px;
+    padding-bottom: 10px;
+    border-bottom: 1px solid var(--cp-surface-container);
+    font-size: 14px;
+}
+
+.renov-dl-row:last-child {
+    padding-bottom: 0;
+    border-bottom: none;
+}
+
+.renov-dl-row dt {
+    color: var(--cp-text-muted);
+    font-weight: 700;
+}
+
+.renov-dl-row dd {
+    margin: 0;
+    text-align: right;
+    color: var(--cp-text);
+}
+
+/* Pasarela simulada */
+.sandbox-banner {
+    background-color: var(--cp-pastel-butter);
+    color: var(--cp-on-pastel-butter);
+    text-align: center;
+    padding: 8px 16px;
+    font-size: 12px;
+    font-weight: 700;
+    border-bottom: 1px solid var(--cp-border);
+}
+
+.renov-cancel-btn {
+    width: 100%;
+    background: none;
+    border: none;
+    color: var(--cp-text-muted);
+    font-family: var(--cp-font-sans);
+    font-size: 13px;
+    font-weight: 700;
+    padding: 8px;
+    cursor: pointer;
+}
+
+.renov-cancel-btn:hover {
+    color: var(--cp-text);
+    text-decoration: underline;
+}
+
+.renov-test-cards {
+    font-size: 12px;
+    color: var(--cp-text-muted);
+    padding: 10px 14px;
+    border-radius: var(--cp-radius-input);
+    background-color: var(--cp-surface-input);
+    border: 1px solid var(--cp-border);
+}
+
+.renov-test-cards summary {
+    cursor: pointer;
+    font-weight: 700;
+    color: var(--cp-text);
+}
+
+.renov-test-cards ul {
+    margin: 6px 0 0;
+    padding-left: 16px;
+}
+
+/* Pantalla de Pago Aprobado (Confirmado.cshtml) */
+.renov-hero-ok {
+    position: relative;
+    overflow: hidden;
+    background-color: rgba(199, 235, 216, 0.5);
+    border: 1px solid var(--cp-border);
+    border-radius: var(--cp-radius-card);
+    padding: 20px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    gap: 12px;
+}
+
+.renov-hero-paw-tl {
+    position: absolute;
+    top: 12px;
+    left: 16px;
+    color: var(--cp-pastel-blush);
+}
+
+.renov-hero-paw-br {
+    position: absolute;
+    bottom: 12px;
+    right: 16px;
+    color: var(--cp-pastel-lavender);
+}
+
+.renov-hero-badge-wrap {
+    position: relative;
+    display: inline-flex;
+}
+
+.renov-hero-circle {
+    width: 56px;
+    height: 56px;
+    border-radius: 50%;
+    background-color: var(--cp-primary);
+    color: var(--cp-on-primary);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.renov-hero-circle .material-symbols-outlined {
+    font-size: 32px;
+}
+
+.renov-hero-mini-paw {
+    position: absolute;
+    bottom: -4px;
+    right: -4px;
+    width: 24px;
+    height: 24px;
+    border-radius: 50%;
+    background-color: var(--cp-pastel-blush);
+    color: var(--cp-on-pastel-blush);
+    border: 2px solid var(--cp-surface);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.renov-hero-mini-paw .material-symbols-outlined {
+    font-size: 12px;
+    font-variation-settings: 'FILL' 1;
+}
+
+.renov-hero-title {
+    font-size: 28px;
+    line-height: 34px;
+    letter-spacing: -0.25px;
+    color: var(--cp-on-pastel-mint);
+    margin: 0;
+}
+
+.renov-hero-text {
+    margin: 0;
+    font-size: 14px;
+    line-height: 20px;
+    color: var(--cp-text);
+}
+
+.renov-delivery-head {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding-bottom: 12px;
+    border-bottom: 1px solid var(--cp-border);
+}
+
+.renov-delivery-icon {
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    background-color: var(--cp-pastel-lavender);
+    color: var(--cp-on-pastel-lavender);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+}
+
+.renov-reminder-box {
+    background-color: rgba(255, 242, 184, 0.6);
+    border: 1px solid var(--cp-border);
+    border-radius: var(--cp-radius-lg);
+    padding: 16px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    color: var(--cp-on-pastel-butter);
+    font-size: 14px;
+    line-height: 20px;
+}
+
+.renov-reminder-box p {
+    margin: 0;
+}
+
+.renov-actions {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    padding-top: 4px;
+}
+
+.renov-actions .cp-btn-primary,
+.renov-actions .cp-btn-secondary {
+    width: 100%;
+}
+
+@media print {
+    .renov-actions {
+        display: none;
+    }
+}

@@ -1,0 +1,274 @@
+﻿.pedidos-header-icon {
+    width: 44px;
+    height: 30px;
+    object-fit: contain;
+    flex-shrink: 0;
+}
+
+.pedidos-header-right {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px;
+}
+
+.pedidos-filters {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+}
+
+.filter-chip {
+    display: inline-flex;
+    align-items: center;
+    padding: 8px 14px;
+    border-radius: var(--cp-radius-pill);
+    background-color: var(--cp-surface);
+    border: 1px solid var(--cp-border);
+    color: var(--cp-text-muted);
+    font-family: var(--cp-font-sans);
+    font-size: 12px;
+    line-height: 16px;
+    letter-spacing: 0.2px;
+    font-weight: 700;
+    text-decoration: none;
+    cursor: pointer;
+    transition: background-color var(--cp-transition-fast), border-color var(--cp-transition-fast);
+}
+
+.filter-chip:hover {
+    background-color: var(--cp-surface-input);
+}
+
+.filter-chip.is-active {
+    background-color: var(--cp-pastel-mint);
+    border-color: var(--cp-pastel-mint);
+    color: var(--cp-on-pastel-mint);
+}
+
+/* barra de administracion de recordatorios */
+.pedidos-admin-bar {
+    background-color: var(--cp-surface);
+    border: 1px solid var(--cp-border);
+    border-radius: var(--cp-radius-lg);
+    padding: 14px 20px;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+}
+
+.pedidos-admin-info {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 13px;
+    color: var(--cp-text-muted);
+}
+
+.pedidos-admin-form {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px;
+    margin: 0;
+}
+
+.pedidos-date-input {
+    height: 36px;
+    padding: 0 12px;
+    border-radius: var(--cp-radius-pill);
+    background-color: var(--cp-surface-input);
+    border: 1px solid var(--cp-border);
+    font-family: var(--cp-font-mono);
+    font-size: 13px;
+    color: var(--cp-text);
+}
+
+/* celdas de la tabla de pedidos */
+.pedido-numero {
+    display: block;
+    font-family: var(--cp-font-mono);
+    font-size: 13px;
+    line-height: 18px;
+    font-weight: 500;
+    color: var(--cp-text);
+}
+
+.pedido-monto {
+    display: block;
+    margin-top: 2px;
+    font-size: 12px;
+    line-height: 16px;
+    font-weight: 700;
+    color: var(--cp-primary);
+}
+
+.pedido-cliente {
+    display: block;
+    font-size: 16px;
+    line-height: 22px;
+    font-weight: 700;
+    color: var(--cp-text);
+}
+
+.pedido-producto {
+    display: block;
+    font-size: 14px;
+    line-height: 20px;
+    color: var(--cp-text-muted);
+}
+
+.pedido-logistica {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 4px;
+}
+
+.pedido-direccion {
+    font-size: 13px;
+    line-height: 18px;
+    color: var(--cp-text-muted);
+}
+
+.pedido-reposicion {
+    display: block;
+    margin-top: 4px;
+    font-size: 12px;
+    color: var(--cp-text-muted);
+}
+
+/* Sección de avisos para la clínica */
+.pedidos-section {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+.pedidos-section-head {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.pedidos-section-title {
+    font-size: 20px;
+    line-height: 26px;
+    margin: 0;
+}
+
+.avisos-list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.aviso-item {
+    background-color: var(--cp-surface);
+    border: 1px solid var(--cp-border);
+    border-radius: var(--cp-radius-lg);
+    padding: 14px 18px;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+}
+
+.aviso-item.is-read {
+    opacity: 0.65;
+}
+
+.aviso-body {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    min-width: 0;
+    flex: 1;
+}
+
+.aviso-top {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+}
+
+.aviso-text {
+    font-size: 14px;
+    color: var(--cp-text);
+}
+
+.aviso-date {
+    font-size: 12px;
+    color: var(--cp-text-muted);
+}
+
+/* Estado vacío */
+.pedidos-empty {
+    text-align: center;
+    padding: 40px 24px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+}
+
+.pedidos-empty-title {
+    font-size: 20px;
+    margin: 0;
+}
+
+.pedidos-empty-text {
+    max-width: 440px;
+    margin: 0;
+    color: var(--cp-text-muted);
+}
+
+/* mensajes whatsApp (Mensajes.cshtml) */
+.wa-messages-list {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    max-width: 820px;
+}
+
+.wa-message-card {
+    background-color: var(--cp-surface);
+    border: 1px solid var(--cp-border);
+    border-left: 4px solid var(--cp-primary);
+    border-radius: var(--cp-radius-lg);
+    padding: 16px 20px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.wa-message-meta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    font-size: 12px;
+    color: var(--cp-text-muted);
+}
+
+.wa-message-text {
+    font-size: 14px;
+    line-height: 21px;
+    color: var(--cp-text);
+    white-space: pre-line;
+}
+
+.wa-message-text a {
+    color: var(--cp-link);
+    font-weight: 700;
+    word-break: break-all;
+}

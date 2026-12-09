@@ -1,0 +1,201 @@
+@model List<ProductoInventarioListItemDto>
+
+@{
+    ViewData["Title"] = "Inventario de medicamentos";
+    var alertas = ViewBag.AlertasStockBajo as List<ProductoInventarioListItemDto> ?? [];
+}
+
+@section Styles {
+    <link rel="stylesheet" href="~/css/inventario.css" asp-append-version="true" />
+}
+
+@section PageHeader {
+    <header class="cp-page-header">
+        <div>
+            <div class="cp-page-title-row">
+                <h1 class="cp-page-title">Control de inventario de medicamentos</h1>
+                <img src="~/img/icon-vet-kit.svg" alt="" aria-hidden="true" class="inventario-header-icon" />
+            </div>
+            <p class="cp-page-subtitle">Descuento automático por renovaciones pagadas y alertas de stock mínimo.</p>
+        </div>
+
+        <a asp-controller="Inventario" asp-action="Create" class="cp-btn-primary">
+            <span class="material-symbols-outlined" aria-hidden="true">add</span>
+            <span>Nuevo medicamento</span>
+        </a>
+    </header>
+}
+
+<div class="inventario-workspace">
+    <!-- columna izquierda: catalogo de productos -->
+    <section class="inventario-catalog" aria-label="Catálogo de medicamentos">
+        @if (alertas.Count > 0)
+        {
+            <div class="inventario-alert-banner" role="status">
+                <span class="inventario-alert-left">
+                    <span class="material-symbols-outlined" aria-hidden="true">warning</span>
+                    <span>@(alertas.Count == 1 ? "1 medicamento está en stock bajo o crítico" : $"{alertas.Count} medicamentos están en stock bajo o crítico")</span>
+                </span>
+                <span class="cp-pill cp-pill-butter">@alertas.Count alertas</span>
+            </div>
+        }
+
+        @if (Model.Count == 0)
+        {
+            <div class="cp-card inv-empty">
+                <h2 class="inv-empty-title">Todavía no hay medicamentos en el inventario</h2>
+                <p class="inv-empty-text">
+                    Registra los medicamentos y su stock mínimo para activar las alertas y el descuento automático por renovaciones.
+                </p>
+                <a asp-controller="Inventario" asp-action="Create" class="cp-btn-primary">
+                    <span class="material-symbols-outlined" aria-hidden="true">add</span>
+                    <span>Registrar primer medicamento</span>
+                </a>
+            </div>
+        }
+        else
+        {
+            <div class="cp-table-card">
+                <table class="cp-table">
+                    <thead>
+                        <tr>
+                            <th scope="col">Medicamento</th>
+                            <th scope="col">Presentación</th>
+                            <th scope="col">Precio</th>
+                            <th scope="col">Stock / Mín</th>
+                            <th scope="col">Alerta</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var p in Model)
+                        {
+                            var esCritico = p.CantidadDisponible == 0 || (p.StockMinimo > 0 && p.CantidadDisponible <= p.StockMinimo / 2);
+                            var esBajo = !esCritico && p.TieneStockBajo;
+
+                            var rowClass = esCritico
+                                ? "inv-row--critical"
+                                : esBajo ? "inv-row--low" : "";
+                            var stockClass = esCritico
+                                ? "inv-stock-ratio--critical"
+                                : esBajo ? "inv-stock-ratio--low" : "inv-stock-ratio--ok";
+                            var pillClass = esCritico
+                                ? "cp-pill-admin"
+                                : esBajo ? "cp-pill-butter" : "cp-pill-vet";
+                            var alertaTexto = esCritico
+                                ? "Crítico"
+                                : esBajo ? "Stock bajo" : "Óptimo";
+
+                            <tr class="@rowClass">
+                                <td>
+                                    <a asp-controller="Inventario" asp-action="Details" asp-route-id="@p.Id" class="inv-med-link">
+                                        @p.Nombre
+                                    </a>
+                                </td>
+                                <td>
+                                    <span class="inv-presentacion">@p.Presentacion</span>
+                                </td>
+                                <td>
+                                    <span class="cp-mono">@FormatoLocal.Moneda(p.Precio)</span>
+                                </td>
+                                <td>
+                                    <span class="inv-stock-ratio @stockClass">@p.CantidadDisponible / @p.StockMinimo</span>
+                                </td>
+                                <td>
+                                    <span class="cp-pill @pillClass">@alertaTexto</span>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        }
+    </section>
+
+    <!-- columna derecha: entrada / Ajuste de mercancia -->
+    <aside class="inv-panel-card" aria-labelledby="movimiento-heading">
+        <h2 id="movimiento-heading" class="inv-panel-title">Entrada / Ajuste de mercancía</h2>
+
+        @if (Model.Count == 0)
+        {
+            <p class="cp-field-hint">Registra primero un medicamento en el catálogo para ingresar o ajustar stock.</p>
+        }
+        else
+        {
+            <div class="inv-tabs" role="tablist" aria-label="Tipo de movimiento">
+                <button type="button" class="inv-tab-btn is-active" data-inv-tab="entrada">Entrada</button>
+                <button type="button" class="inv-tab-btn" data-inv-tab="ajuste">Ajuste manual</button>
+            </div>
+
+            <!-- Formulario Entrada -->
+            <form asp-controller="Inventario" asp-action="RegistrarEntrada" method="post" class="inv-form" data-inv-pane="entrada">
+                <div class="cp-field">
+                    <label for="entrada-prod" class="cp-label">Medicamento</label>
+                    <select id="entrada-prod" name="ProductoInventarioId" class="cp-input" required>
+                        @foreach (var p in Model)
+                        {
+                            <option value="@p.Id">@p.Nombre (Actual: @p.CantidadDisponible)</option>
+                        }
+                    </select>
+                </div>
+
+                <div class="cp-field">
+                    <label for="entrada-cant" class="cp-label">Sumar unidades</label>
+                    <input id="entrada-cant" name="Cantidad" type="number" min="1" value="10" class="cp-input cp-mono" required />
+                </div>
+
+                <div class="cp-field">
+                    <label for="entrada-motivo" class="cp-label">Lote / Proveedor</label>
+                    <input id="entrada-motivo" name="Motivo" type="text" maxlength="250" class="cp-input"
+                           placeholder="Ej. Lote #Z-884 · Zoetis RD" />
+                </div>
+
+                <button type="submit" class="cp-btn-primary inv-submit-btn">Confirmar ingreso</button>
+            </form>
+
+            <!-- Formulario Ajuste Manual -->
+            <form asp-controller="Inventario" asp-action="RegistrarAjuste" method="post" class="inv-form" data-inv-pane="ajuste" hidden>
+                <div class="cp-field">
+                    <label for="ajuste-prod" class="cp-label">Medicamento</label>
+                    <select id="ajuste-prod" name="ProductoInventarioId" class="cp-input" required>
+                        @foreach (var p in Model)
+                        {
+                            <option value="@p.Id">@p.Nombre (Actual: @p.CantidadDisponible)</option>
+                        }
+                    </select>
+                </div>
+
+                <div class="cp-field">
+                    <label for="ajuste-cant" class="cp-label">Ajuste de unidades (+ o -)</label>
+                    <input id="ajuste-cant" name="Cantidad" type="number" class="cp-input cp-mono" placeholder="Ej. -2 o 5" required />
+                    <span class="cp-field-hint">Usa número negativo para descontar merma o corrección.</span>
+                </div>
+
+                <div class="cp-field">
+                    <label for="ajuste-motivo" class="cp-label">Motivo del ajuste</label>
+                    <input id="ajuste-motivo" name="Motivo" type="text" maxlength="250" class="cp-input"
+                           placeholder="Ej. Conteo físico o producto vencido" required />
+                </div>
+
+                <button type="submit" class="cp-btn-primary inv-submit-btn">Aplicar ajuste</button>
+            </form>
+        }
+    </aside>
+</div>
+
+@section Scripts {
+    <script>
+        (function () {
+            const tabs = document.querySelectorAll('[data-inv-tab]');
+            const panes = document.querySelectorAll('[data-inv-pane]');
+            if (!tabs.length) return;
+
+            tabs.forEach((tab) => {
+                tab.addEventListener('click', () => {
+                    const target = tab.dataset.invTab;
+                    tabs.forEach((t) => t.classList.toggle('is-active', t === tab));
+                    panes.forEach((p) => { p.hidden = p.dataset.invPane !== target; });
+                });
+            });
+        })();
+    </script>
+}

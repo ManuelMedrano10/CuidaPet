@@ -1,133 +1,179 @@
 @model RecetasMascotaDto
+
 @{
     ViewData["Title"] = "Recetas de " + Model.MascotaNombre;
     var esVeterinario = User.IsInRole(AppRoles.Veterinario);
     var puedeCancelar = esVeterinario || User.IsInRole(AppRoles.Administrador);
 }
 
-<nav aria-label="breadcrumb">
-    <ol class="breadcrumb">
-        <li class="breadcrumb-item"><a asp-action="Index">Recetas</a></li>
-        <li class="breadcrumb-item active" aria-current="page">@Model.MascotaNombre</li>
-    </ol>
-</nav>
+@section Styles {
+    <link rel="stylesheet" href="~/css/recetas.css" asp-append-version="true" />
+}
 
-<div class="d-flex flex-wrap justify-content-between align-items-center mb-3 gap-2">
-    <div>
-        <h1 class="h3 mb-0">@Model.MascotaNombre <span class="text-muted fs-6">@Model.Especie</span></h1>
-        <div class="text-muted">Tutor: @Model.TutorNombre · @Model.TutorTelefono</div>
-    </div>
-    @if (esVeterinario)
-    {
-        <a class="btn btn-success" asp-action="Create" asp-route-mascotaId="@Model.MascotaId">Nueva receta</a>
-    }
-</div>
+@section PageHeader {
+    <header class="cp-page-header">
+        <div>
+            <a asp-controller="Recetas" asp-action="Index" class="cp-back-link">
+                <span class="material-symbols-outlined" aria-hidden="true">arrow_back</span>
+                <span>Volver a recetas y suscripciones</span>
+            </a>
+            <div class="cp-page-title-row">
+                <h1 class="cp-page-title">@Model.MascotaNombre · @Model.Especie</h1>
+                <img src="~/img/icon-food-bag.svg" alt="" aria-hidden="true" class="recetas-header-icon" />
+            </div>
+            <p class="cp-page-subtitle">
+                Tutor: @Model.TutorNombre · <span class="cp-mono">@Model.TutorTelefono</span>
+            </p>
+        </div>
+
+        @if (esVeterinario)
+        {
+            <a asp-controller="Recetas" asp-action="Create" asp-route-mascotaId="@Model.MascotaId" class="cp-btn-primary">
+                <span class="material-symbols-outlined" aria-hidden="true">prescriptions</span>
+                <span>Nueva receta</span>
+            </a>
+        }
+    </header>
+}
 
 @if (Model.Recetas.Count == 0)
 {
-    <div class="alert alert-info">@Model.MascotaNombre todavía no tiene recetas de tratamientos continuos.</div>
+    <div class="cp-card recetas-empty">
+        <h2 class="recetas-empty-title">@Model.MascotaNombre todavía no tiene recetas continuas</h2>
+        <p class="recetas-empty-text">
+            Cuando el veterinario registre una receta continua, aquí aparecerán sus dosis, fechas de reposición y controles de pausa o cancelación.
+        </p>
+        @if (esVeterinario)
+        {
+            <a asp-controller="Recetas" asp-action="Create" asp-route-mascotaId="@Model.MascotaId" class="cp-btn-primary">
+                <span class="material-symbols-outlined" aria-hidden="true">add</span>
+                <span>Registrar primera receta</span>
+            </a>
+        }
+    </div>
 }
-
-@foreach (var r in Model.Recetas)
+else
 {
-    var claseEstado = r.Estado switch
-    {
-        EstadoSuscripcion.Activa => "bg-success",
-        EstadoSuscripcion.Pausada => "bg-warning text-dark",
-        _ => "bg-secondary"
-    };
-    <div class="card shadow-sm mb-3 @(r.Estado == EstadoSuscripcion.Cancelada ? "opacity-75" : "")">
-        <div class="card-header d-flex flex-wrap justify-content-between align-items-center gap-2">
-            <div>
-                <span class="fw-semibold">@r.Tratamiento</span>
-                <span class="badge @claseEstado ms-1">@r.Estado.Texto()</span>
-                @if (r.RenovacionPendiente && r.Estado == EstadoSuscripcion.Activa)
-                {
-                    <span class="badge bg-danger ms-1">Renovación pendiente</span>
-                }
-            </div>
-            <div class="d-flex gap-2">
-                @if (esVeterinario && r.Estado == EstadoSuscripcion.Activa)
-                {
-                    <form asp-action="Pausar" method="post" class="d-flex gap-1"
-                          onsubmit="return confirm('¿Pausar esta suscripción? No se enviarán recordatorios ni se aceptarán renovaciones.');">
-                        <input type="hidden" name="id" value="@r.SuscripcionId" />
-                        <input type="hidden" name="mascotaId" value="@Model.MascotaId" />
-                        <input name="motivo" class="form-control form-control-sm" placeholder="Motivo (opcional)" maxlength="300" aria-label="Motivo de la pausa" />
-                        <button type="submit" class="btn btn-sm btn-outline-warning text-nowrap">Pausar</button>
-                    </form>
-                }
-                @if (esVeterinario && r.Estado == EstadoSuscripcion.Pausada)
-                {
-                    <form asp-action="Reanudar" method="post">
-                        <input type="hidden" name="id" value="@r.SuscripcionId" />
-                        <input type="hidden" name="mascotaId" value="@Model.MascotaId" />
-                        <button type="submit" class="btn btn-sm btn-outline-success">Reanudar</button>
-                    </form>
-                }
-                @if (puedeCancelar && r.Estado != EstadoSuscripcion.Cancelada)
-                {
-                    <form asp-action="Cancelar" method="post" class="d-flex gap-1"
-                          onsubmit="return confirm('¿Cancelar esta suscripción? Es definitivo y sus enlaces de renovación dejarán de funcionar.');">
-                        <input type="hidden" name="id" value="@r.SuscripcionId" />
-                        <input type="hidden" name="mascotaId" value="@Model.MascotaId" />
-                        <input name="motivo" class="form-control form-control-sm" placeholder="Motivo (opcional)" maxlength="300" aria-label="Motivo de la cancelación" />
-                        <button type="submit" class="btn btn-sm btn-outline-danger text-nowrap">Cancelar</button>
-                    </form>
-                }
-            </div>
-        </div>
-        <div class="card-body">
-            <dl class="row mb-0 small">
-                <dt class="col-sm-3">Producto</dt>
-                <dd class="col-sm-9">@r.Producto</dd>
+    <section class="recetas-cards-stack" aria-label="Listado de recetas de @Model.MascotaNombre">
+        @foreach (var r in Model.Recetas)
+        {
+            var pillEstado = r.Estado switch
+            {
+                EstadoSuscripcion.Activa => "cp-pill-vet",
+                EstadoSuscripcion.Pausada => "cp-pill-butter",
+                _ => "cp-pill-admin"
+            };
 
-                <dt class="col-sm-3">Dosis</dt>
-                <dd class="col-sm-9">@r.Dosis</dd>
+            <article class="receta-detail-card @(r.Estado == EstadoSuscripcion.Cancelada ? "is-cancelled" : "")">
+                <div class="receta-detail-head">
+                    <div class="receta-detail-title-group">
+                        <h2 class="receta-detail-title">@r.Tratamiento</h2>
+                        <span class="cp-pill @pillEstado">@r.Estado.Texto()</span>
+                        @if (r.RenovacionPendiente && r.Estado == EstadoSuscripcion.Activa)
+                        {
+                            <span class="cp-pill cp-pill-admin">Renovación pendiente</span>
+                        }
+                    </div>
 
-                @if (r.CantidadPorEntrega is not null)
-                {
-                    <dt class="col-sm-3">Cantidad por entrega</dt>
-                    <dd class="col-sm-9">@r.CantidadPorEntrega (alcanza para @r.DiasPorEntrega días)</dd>
+                    <div class="receta-detail-actions">
+                        @if (esVeterinario && r.Estado == EstadoSuscripcion.Activa)
+                        {
+                            <form asp-controller="Recetas" asp-action="Pausar" method="post" class="receta-inline-form"
+                                  onsubmit="return confirm('¿Pausar esta suscripción? No se enviarán recordatorios ni se aceptarán renovaciones.');">
+                                <input type="hidden" name="id" value="@r.SuscripcionId" />
+                                <input type="hidden" name="mascotaId" value="@Model.MascotaId" />
+                                <input name="motivo" class="receta-motivo-input" placeholder="Motivo (opcional)" maxlength="300" aria-label="Motivo de la pausa" />
+                                <button type="submit" class="cp-btn-sm cp-btn-sm-butter">Pausar</button>
+                            </form>
+                        }
+                        @if (esVeterinario && r.Estado == EstadoSuscripcion.Pausada)
+                        {
+                            <form asp-controller="Recetas" asp-action="Reanudar" method="post" class="receta-inline-form">
+                                <input type="hidden" name="id" value="@r.SuscripcionId" />
+                                <input type="hidden" name="mascotaId" value="@Model.MascotaId" />
+                                <button type="submit" class="cp-btn-sm cp-btn-sm-mint">Reactivar</button>
+                            </form>
+                        }
+                        @if (puedeCancelar && r.Estado != EstadoSuscripcion.Cancelada)
+                        {
+                            <form asp-controller="Recetas" asp-action="Cancelar" method="post" class="receta-inline-form"
+                                  onsubmit="return confirm('¿Cancelar esta suscripción? Es definitivo y sus enlaces de renovación dejarán de funcionar.');">
+                                <input type="hidden" name="id" value="@r.SuscripcionId" />
+                                <input type="hidden" name="mascotaId" value="@Model.MascotaId" />
+                                <input name="motivo" class="receta-motivo-input" placeholder="Motivo (opcional)" maxlength="300" aria-label="Motivo de la cancelación" />
+                                <button type="submit" class="cp-btn-sm cp-btn-sm-blush">Cancelar</button>
+                            </form>
+                        }
+                    </div>
+                </div>
 
-                    <dt class="col-sm-3">Duración</dt>
-                    <dd class="col-sm-9">@r.DuracionDias días: del @r.FechaInicio?.ToString("dd/MM/yyyy") al @r.FechaFin?.ToString("dd/MM/yyyy")</dd>
+                <dl class="receta-meta-grid">
+                    <div class="receta-meta-item">
+                        <dt>Producto</dt>
+                        <dd><strong>@r.Producto</strong></dd>
+                    </div>
+                    <div class="receta-meta-item">
+                        <dt>Dosis</dt>
+                        <dd>@r.Dosis</dd>
+                    </div>
+                    <div class="receta-meta-item">
+                        <dt>Próxima reposición</dt>
+                        <dd class="cp-mono">@(r.Estado == EstadoSuscripcion.Activa ? r.ProximaReposicion.ToString("dd MMM yyyy") : "—")</dd>
+                    </div>
+                    <div class="receta-meta-item">
+                        <dt>Precio por entrega</dt>
+                        <dd class="cp-mono">@FormatoLocal.Moneda(r.Precio)</dd>
+                    </div>
 
-                    <dt class="col-sm-3">Primera reposición</dt>
-                    <dd class="col-sm-9">@r.PrimeraReposicion?.ToString("dd/MM/yyyy")</dd>
-                }
+                    @if (r.CantidadPorEntrega is not null)
+                    {
+                        <div class="receta-meta-item">
+                            <dt>Cantidad por entrega</dt>
+                            <dd>@r.CantidadPorEntrega (@r.DiasPorEntrega días)</dd>
+                        </div>
+                        <div class="receta-meta-item">
+                            <dt>Duración del ciclo</dt>
+                            <dd>@r.DuracionDias días (@r.FechaInicio?.ToString("dd/MM/yyyy") — @r.FechaFin?.ToString("dd/MM/yyyy"))</dd>
+                        </div>
+                        <div class="receta-meta-item">
+                            <dt>Primera reposición</dt>
+                            <dd class="cp-mono">@r.PrimeraReposicion?.ToString("dd/MM/yyyy")</dd>
+                        </div>
+                    }
 
-                <dt class="col-sm-3">Próxima reposición</dt>
-                <dd class="col-sm-9">@(r.Estado == EstadoSuscripcion.Activa ? r.ProximaReposicion.ToString("dd/MM/yyyy") : "—")</dd>
-
-                <dt class="col-sm-3">Precio por entrega</dt>
-                <dd class="col-sm-9">@FormatoLocal.Moneda(r.Precio)</dd>
+                    <div class="receta-meta-item">
+                        <dt>Recetada por</dt>
+                        <dd>@(r.VeterinarioNombre ?? "—") · @HoraLocal.DesdeUtc(r.CreatedAt).ToString("dd/MM/yyyy HH:mm")</dd>
+                    </div>
+                </dl>
 
                 @if (!string.IsNullOrEmpty(r.Indicaciones))
                 {
-                    <dt class="col-sm-3">Indicaciones</dt>
-                    <dd class="col-sm-9">@r.Indicaciones</dd>
+                    <div class="receta-indicaciones">
+                        <strong>Indicaciones:</strong> @r.Indicaciones
+                    </div>
                 }
 
-                <dt class="col-sm-3">Recetada por</dt>
-                <dd class="col-sm-9">@(r.VeterinarioNombre ?? "—") · @HoraLocal.DesdeUtc(r.CreatedAt).ToString("dd/MM/yyyy HH:mm")</dd>
-            </dl>
-
-            @if (r.Cambios.Count > 0)
-            {
-                <details class="mt-2 small">
-                    <summary>Historial de cambios (@r.Cambios.Count)</summary>
-                    <ul class="mb-0 mt-1">
-                        @foreach (var c in r.Cambios)
-                        {
-                            <li>
-                                @HoraLocal.DesdeUtc(c.Fecha).ToString("dd/MM/yyyy HH:mm") · @c.Accion.Texto() · @c.UsuarioNombre
-                                @if (!string.IsNullOrEmpty(c.Motivo)) { <span class="text-muted">— @c.Motivo</span> }
-                            </li>
-                        }
-                    </ul>
-                </details>
-            }
-        </div>
-    </div>
+                @if (r.Cambios.Count > 0)
+                {
+                    <details class="receta-history">
+                        <summary>Historial de cambios (@r.Cambios.Count)</summary>
+                        <ul>
+                            @foreach (var c in r.Cambios)
+                            {
+                                <li>
+                                    <span class="cp-mono">@HoraLocal.DesdeUtc(c.Fecha).ToString("dd/MM/yyyy HH:mm")</span> ·
+                                    <strong>@c.Accion.Texto()</strong> · @c.UsuarioNombre
+                                    @if (!string.IsNullOrEmpty(c.Motivo))
+                                    {
+                                        <span> — @c.Motivo</span>
+                                    }
+                                </li>
+                            }
+                        </ul>
+                    </details>
+                }
+            </article>
+        }
+    </section>
 }
