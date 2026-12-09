@@ -6,6 +6,7 @@ using CuidapetApp.Data.Entities.Settings;
 using CuidapetApp.Data.Interfaces;
 using CuidapetApp.Data.Seed;
 using CuidapetApp.Web.Common;
+using CuidapetApp.Web.Services;
 using Microsoft.AspNetCore.Authentication.Cookies;
 using Microsoft.AspNetCore.Localization;
 using Microsoft.Extensions.Options;
@@ -22,6 +23,9 @@ builder.Services.AddPersistence();
 
 builder.Services.AddScoped<ICurrentUser, HttpContextCurrentUser>();
 builder.Services.AddScoped<IUserSessionManager, CookieUserSessionManager>();
+
+// HU-001: revisión periódica de recordatorios de tratamientos continuos (WhatsApp).
+builder.Services.AddHostedService<RecordatoriosBackgroundService>();
 
 builder.Services.AddAuthentication(CookieAuthenticationDefaults.AuthenticationScheme).AddCookie(options =>
 {
@@ -101,7 +105,7 @@ static async Task InitializeDatabaseAsync(WebApplication app)
 
         if (settings.SeedDatosDemo && app.Environment.IsDevelopment())
         {
-            await DatosDemo.SeedAsync(context, logger);
+            await DatosDemo.SeedAsync(context, settings, logger);
         }
     }
     catch (Exception ex)

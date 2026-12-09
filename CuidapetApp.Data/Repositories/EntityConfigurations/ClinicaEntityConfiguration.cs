@@ -15,6 +15,8 @@ namespace CuidapetApp.Data.Repositories.EntityConfigurations
 
             #region Propiedades
             builder.Property(c => c.Nombre).IsRequired().HasMaxLength(Clinica.NombreMaxLength);
+            builder.Property(c => c.Telefono).HasMaxLength(Clinica.TelefonoMaxLength);
+            builder.Property(c => c.Direccion).HasMaxLength(Clinica.DireccionMaxLength);
             builder.Property(c => c.Activa).IsRequired();
             builder.Property(c => c.CreatedAt).IsRequired();
             #endregion

@@ -1,8 +1,9 @@
-﻿using CuidapetApp.Data.Context;
+using CuidapetApp.Data.Context;
 using CuidapetApp.Data.Entities.Settings;
 using CuidapetApp.Data.Interfaces;
 using CuidapetApp.Data.Repositories;
 using CuidapetApp.Data.Services;
+using CuidapetApp.Data.Services.Integraciones;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
@@ -21,6 +22,21 @@ namespace CuidapetApp.Data
             services.AddScoped<IUserService, UserService>();
             services.AddScoped<ITutorService, TutorService>();
             services.AddScoped<IMascotaService, MascotaService>();
+
+            //HU-001: Renovación de tratamiento continuo desde WhatsApp
+            services.AddSingleton<IFechaActual, FechaActualLocal>();
+            services.AddScoped<IRecordatorioService, RecordatorioService>();
+            services.AddScoped<IRenovacionService, RenovacionService>();
+            services.AddScoped<IPedidoService, PedidoService>();
+
+            //HU-003: Recetas de tratamientos continuos
+            services.AddScoped<IRecetaService, RecetaService>();
+            #endregion
+
+            #region Integraciones (simuladas: cambiar aquí por las implementaciones reales)
+            services.AddScoped<IWhatsAppSender, WhatsAppSimuladoSender>();
+            services.AddSingleton<AzulCardNetSimulada>();
+            services.AddSingleton<IPasarelaPago>(sp => sp.GetRequiredService<AzulCardNetSimulada>());
             #endregion
         }
 
@@ -35,6 +51,9 @@ namespace CuidapetApp.Data
             services.AddTransient<IUserRepository, UserRepository>();
             services.AddTransient<ITutorRepository, TutorRepository>();
             services.AddTransient<IMascotaRepository, MascotaRepository>();
+            services.AddTransient<ISuscripcionRepository, SuscripcionRepository>();
+            services.AddTransient<IPedidoRepository, PedidoRepository>();
+            services.AddTransient<IRecetaRepository, RecetaRepository>();
             #endregion
         }
     }

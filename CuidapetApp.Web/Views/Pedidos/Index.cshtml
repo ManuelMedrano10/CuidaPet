@@ -1,0 +1,113 @@
+@model PanelPedidosDto
+@{
+    ViewData["Title"] = "Pedidos de renovación";
+    var hoy = (DateOnly)ViewBag.Hoy;
+    var permiteSimularFecha = (bool)ViewBag.PermiteSimularFecha;
+    var pendientes = Model.Notificaciones.Where(n => !n.Leida).ToList();
+}
+
+<div class="d-flex flex-wrap justify-content-between align-items-center mb-3 gap-2">
+    <h1 class="h3 mb-0">Pedidos de renovación</h1>
+
+    @if (User.IsInRole(AppRoles.Administrador))
+    {
+        <form asp-action="EjecutarRecordatorios" method="post" class="d-flex gap-2 align-items-center">
+            @if (permiteSimularFecha)
+            {
+                <label for="fecha" class="small text-muted text-nowrap">Simular fecha</label>
+                <input id="fecha" name="fecha" type="date" class="form-control form-control-sm" value="@hoy.ToString("yyyy-MM-dd")" />
+            }
+            <button type="submit" class="btn btn-sm btn-outline-success text-nowrap">Ejecutar recordatorios</button>
+        </form>
+    }
+</div>
+
+<h2 class="h5">Avisos para la clínica @if (pendientes.Count > 0) { <span class="badge bg-danger">@pendientes.Count</span> }</h2>
+@if (Model.Notificaciones.Count == 0)
+{
+    <p class="text-muted">No hay avisos.</p>
+}
+else
+{
+    <ul class="list-group mb-4">
+        @foreach (var n in Model.Notificaciones)
+        {
+            var esPendiente = n.Tipo == TipoNotificacionClinica.RenovacionPendiente;
+            <li class="list-group-item d-flex justify-content-between align-items-start gap-2 @(n.Leida ? "text-muted" : "")">
+                <div>
+                    <span class="badge @(esPendiente ? "bg-warning text-dark" : "bg-success")">
+                        @(esPendiente ? "Renovación pendiente" : "Pedido pagado")
+                    </span>
+                    <span class="ms-1">@n.Mensaje</span>
+                    <div class="small text-muted">@HoraLocal.DesdeUtc(n.CreatedAt).ToString("dd/MM/yyyy HH:mm")</div>
+                </div>
+                @if (!n.Leida)
+                {
+                    <form asp-action="MarcarLeida" asp-route-id="@n.Id" method="post">
+                        <button type="submit" class="btn btn-sm btn-outline-secondary text-nowrap">Marcar atendido</button>
+                    </form>
+                }
+            </li>
+        }
+    </ul>
+}
+
+<h2 class="h5">Pedidos</h2>
+@if (Model.Pedidos.Count == 0)
+{
+    <p class="text-muted">Todavía no hay pedidos de renovación.</p>
+}
+else
+{
+    <div class="table-responsive">
+        <table class="table table-sm align-middle">
+            <thead>
+                <tr>
+                    <th>Pedido</th>
+                    <th>Tutor / Mascota</th>
+                    <th>Producto</th>
+                    <th class="text-end">Monto</th>
+                    <th>Entrega</th>
+                    <th>Estado</th>
+                    <th>Próx. reposición</th>
+                    <th></th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var p in Model.Pedidos)
+                {
+                    var claseEstado = p.Estado switch
+                    {
+                        EstadoPedido.Pagado => "bg-success",
+                        EstadoPedido.Despachado => "bg-secondary",
+                        _ => "bg-light text-dark border"
+                    };
+                    <tr>
+                        <td class="fw-semibold">@p.Numero</td>
+                        <td>@p.TutorNombre<br /><span class="text-muted small">@p.MascotaNombre</span></td>
+                        <td>@p.Producto<br /><span class="text-muted small">@p.Dosis</span></td>
+                        <td class="text-end text-nowrap">@FormatoLocal.Moneda(p.Precio)</td>
+                        <td>
+                            @p.TipoEntrega.Texto()<br />
+                            <span class="small">@p.FechaEntrega.ToString("dd/MM/yyyy")</span>
+                            @if (!string.IsNullOrEmpty(p.DireccionEntrega))
+                            {
+                                <br /><span class="text-muted small">@p.DireccionEntrega</span>
+                            }
+                        </td>
+                        <td><span class="badge @claseEstado">@p.Estado.Texto()</span></td>
+                        <td>@(p.Estado == EstadoPedido.PendientePago ? "—" : p.ProximaReposicion?.ToString("dd/MM/yyyy"))</td>
+                        <td>
+                            @if (p.Estado == EstadoPedido.Pagado)
+                            {
+                                <form asp-action="MarcarDespachado" asp-route-id="@p.Id" method="post">
+                                    <button type="submit" class="btn btn-sm btn-success text-nowrap">Marcar despachado</button>
+                                </form>
+                            }
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+}
