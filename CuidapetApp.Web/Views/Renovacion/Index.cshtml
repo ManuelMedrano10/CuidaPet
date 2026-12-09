@@ -1,0 +1,92 @@
+@model RenovacionEntregaRequestDto
+@{
+    var resumen = (RenovacionResumenDto)ViewBag.Resumen;
+    ViewData["Title"] = "Renovar tratamiento";
+    Layout = "_AuthLayout";
+}
+
+<div class="row justify-content-center">
+    <div class="col-lg-7">
+        <h1 class="h4 mb-1">Hola, @resumen.TutorNombre</h1>
+        <p class="text-muted">Renueve el tratamiento de <strong>@resumen.MascotaNombre</strong> con @resumen.ClinicaNombre.</p>
+
+        <div class="card shadow-sm mb-4">
+            <div class="card-header bg-success text-white">Resumen del pedido</div>
+            <div class="card-body">
+                <dl class="row mb-0">
+                    <dt class="col-sm-4">Mascota</dt>
+                    <dd class="col-sm-8">@resumen.MascotaNombre</dd>
+
+                    <dt class="col-sm-4">Tratamiento</dt>
+                    <dd class="col-sm-8">@resumen.Tratamiento</dd>
+
+                    <dt class="col-sm-4">Producto</dt>
+                    <dd class="col-sm-8">@resumen.Producto</dd>
+
+                    <dt class="col-sm-4">Dosis</dt>
+                    <dd class="col-sm-8">@resumen.Dosis</dd>
+
+                    <dt class="col-sm-4">Fecha de reposición</dt>
+                    <dd class="col-sm-8">@resumen.FechaReposicion.ToString("dd/MM/yyyy")</dd>
+
+                    <dt class="col-sm-4">Precio</dt>
+                    <dd class="col-sm-8 fs-5 fw-semibold">@FormatoLocal.Moneda(resumen.Precio)</dd>
+                </dl>
+            </div>
+        </div>
+
+        <form asp-action="Pagar" method="post" class="card shadow-sm" novalidate>
+            <div class="card-header">Entrega</div>
+            <div class="card-body">
+                <input type="hidden" asp-for="Token" />
+                <div asp-validation-summary="ModelOnly" class="alert alert-danger py-2" role="alert"></div>
+
+                <fieldset class="mb-3">
+                    <legend class="form-label fs-6">¿Cómo desea recibirlo?</legend>
+                    @foreach (var tipo in Enum.GetValues<TipoEntrega>())
+                    {
+                        <div class="form-check">
+                            <input class="form-check-input" type="radio" asp-for="TipoEntrega" value="@tipo" id="entrega-@tipo" />
+                            <label class="form-check-label" for="entrega-@tipo">@tipo.Texto()</label>
+                        </div>
+                    }
+                    <span asp-validation-for="TipoEntrega" class="text-danger small"></span>
+                </fieldset>
+
+                <div class="mb-3" id="bloque-direccion">
+                    <label asp-for="DireccionEntrega" class="form-label"></label>
+                    <textarea asp-for="DireccionEntrega" class="form-control" rows="2" placeholder="Calle, número, sector, ciudad"></textarea>
+                    <span asp-validation-for="DireccionEntrega" class="text-danger small"></span>
+                </div>
+
+                <div class="mb-3">
+                    <label asp-for="FechaEntrega" class="form-label">Fecha deseada de entrega o retiro</label>
+                    <input asp-for="FechaEntrega" type="date" asp-format="{0:yyyy-MM-dd}" class="form-control"
+                           min="@resumen.FechaEntregaMinima.ToString("yyyy-MM-dd")"
+                           max="@resumen.FechaEntregaMaxima.ToString("yyyy-MM-dd")" />
+                    <span asp-validation-for="FechaEntrega" class="text-danger small"></span>
+                </div>
+
+                <button type="submit" class="btn btn-success w-100 btn-lg">Pagar @FormatoLocal.Moneda(resumen.Precio) con tarjeta</button>
+                <p class="text-muted small mt-2 mb-0 text-center">
+                    El pago se procesa de forma segura en Azul / CardNET. Cuidapet no guarda los datos de su tarjeta.
+                </p>
+            </div>
+        </form>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        (function () {
+            const bloque = document.getElementById('bloque-direccion');
+            const radios = document.querySelectorAll('input[name="TipoEntrega"]');
+            function actualizar() {
+                const elegido = document.querySelector('input[name="TipoEntrega"]:checked');
+                bloque.hidden = !elegido || elegido.value !== '@TipoEntrega.Domicilio';
+            }
+            radios.forEach(r => r.addEventListener('change', actualizar));
+            actualizar();
+        })();
+    </script>
+}

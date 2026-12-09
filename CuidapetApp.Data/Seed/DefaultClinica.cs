@@ -33,7 +33,9 @@ namespace CuidapetApp.Data.Seed
                 {
                     Nombre = string.IsNullOrWhiteSpace(settings.ClinicaInicialNombre)
                         ? "Clínica Veterinaria Cuidapet"
-                        : settings.ClinicaInicialNombre.Trim()
+                        : settings.ClinicaInicialNombre.Trim(),
+                    Telefono = string.IsNullOrWhiteSpace(settings.ClinicaInicialTelefono) ? null : settings.ClinicaInicialTelefono.Trim(),
+                    Direccion = string.IsNullOrWhiteSpace(settings.ClinicaInicialDireccion) ? null : settings.ClinicaInicialDireccion.Trim()
                 });
 
             var admin = new User

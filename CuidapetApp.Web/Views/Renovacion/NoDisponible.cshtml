@@ -1,0 +1,35 @@
+@model RenovacionResumenDto
+@{
+    ViewData["Title"] = "Enlace no disponible";
+    Layout = "_AuthLayout";
+}
+
+<div class="row justify-content-center">
+    <div class="col-lg-6">
+        <div class="card shadow-sm border-warning mt-3">
+            <div class="card-body p-4 text-center">
+                <h1 class="h4">No es posible renovar desde este enlace</h1>
+                <p class="mt-3">@Model.MotivoNoDisponible</p>
+
+                @if (!string.IsNullOrEmpty(Model.ClinicaNombre))
+                {
+                    <hr />
+                    <p class="mb-1">Si tiene dudas, comuníquese con su clínica:</p>
+                    <p class="fw-semibold mb-1">@Model.ClinicaNombre</p>
+                    @if (!string.IsNullOrEmpty(Model.ClinicaTelefono))
+                    {
+                        <p class="mb-1">📞 <a href="tel:@Model.ClinicaTelefono">@Model.ClinicaTelefono</a></p>
+                    }
+                    @if (!string.IsNullOrEmpty(Model.ClinicaDireccion))
+                    {
+                        <p class="mb-0">📍 @Model.ClinicaDireccion</p>
+                    }
+                }
+                else
+                {
+                    <p class="text-muted mb-0">Comuníquese con su clínica veterinaria para más información.</p>
+                }
+            </div>
+        </div>
+    </div>
+</div>

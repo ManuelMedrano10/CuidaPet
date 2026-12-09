@@ -1,4 +1,5 @@
 <Solution>
   <Project Path="CuidapetApp.Data/CuidapetApp.Data.csproj" />
+  <Project Path="CuidapetApp.Tests/CuidapetApp.Tests.csproj" />
   <Project Path="CuidapetApp.Web/CuidapetApp.Web.csproj" />
 </Solution>

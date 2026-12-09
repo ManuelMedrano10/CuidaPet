@@ -18,6 +18,18 @@ namespace CuidapetApp.Data.Context
         public DbSet<ProductoInventario> ProductosInventario => Set<ProductoInventario>();
         public DbSet<MovimientoInventario> MovimientosInventario => Set<MovimientoInventario>();
 
+        //HU-001: Renovación de tratamiento continuo desde WhatsApp
+        public DbSet<EnlaceRenovacion> EnlacesRenovacion => Set<EnlaceRenovacion>();
+        public DbSet<Pedido> Pedidos => Set<Pedido>();
+        public DbSet<Pago> Pagos => Set<Pago>();
+        public DbSet<RecordatorioEnviado> RecordatoriosEnviados => Set<RecordatorioEnviado>();
+        public DbSet<NotificacionClinica> NotificacionesClinica => Set<NotificacionClinica>();
+        public DbSet<MensajeWhatsApp> MensajesWhatsApp => Set<MensajeWhatsApp>();
+
+        //HU-003: Recetas de tratamientos continuos
+        public DbSet<Receta> Recetas => Set<Receta>();
+        public DbSet<CambioSuscripcion> CambiosSuscripcion => Set<CambioSuscripcion>();
+
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {
             base.OnModelCreating(modelBuilder);
