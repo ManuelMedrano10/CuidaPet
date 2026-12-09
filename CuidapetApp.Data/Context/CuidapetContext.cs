@@ -15,6 +15,8 @@ namespace CuidapetApp.Data.Context
         public DbSet<Tutor> Tutores => Set<Tutor>();
         public DbSet<Mascota> Mascotas => Set<Mascota>();
         public DbSet<Suscripcion> Suscripciones => Set<Suscripcion>();
+        public DbSet<ProductoInventario> ProductosInventario => Set<ProductoInventario>();
+        public DbSet<MovimientoInventario> MovimientosInventario => Set<MovimientoInventario>();
 
         //HU-001: Renovación de tratamiento continuo desde WhatsApp
         public DbSet<EnlaceRenovacion> EnlacesRenovacion => Set<EnlaceRenovacion>();
