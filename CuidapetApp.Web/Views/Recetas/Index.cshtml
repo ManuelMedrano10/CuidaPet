@@ -1,57 +1,315 @@
 @model List<MascotaRecetasListItemDto>
+
 @{
-    ViewData["Title"] = "Recetas";
+    ViewData["Title"] = "Recetas y Suscripciones";
     var esVeterinario = User.IsInRole(AppRoles.Veterinario);
+    var texto = ViewBag.Texto as string;
+    var totalActivas = Model.Sum(m => m.SuscripcionesActivas);
+    var hoyIso = HoraLocal.Hoy.ToString("yyyy-MM-dd");
 }
 
-<div class="d-flex flex-wrap justify-content-between align-items-center mb-3 gap-2">
-    <h1 class="h3 mb-0">Recetas de tratamientos continuos</h1>
-    <form asp-action="Index" method="get" class="d-flex gap-2" role="search">
-        <input name="texto" value="@ViewBag.Texto" class="form-control form-control-sm" placeholder="Buscar mascota o tutor" aria-label="Buscar mascota o tutor" />
-        <button type="submit" class="btn btn-sm btn-outline-secondary">Buscar</button>
-    </form>
+@section Styles {
+    <link rel="stylesheet" href="~/css/recetas.css" asp-append-version="true" />
+}
+
+@section PageHeader {
+    <header class="cp-page-header">
+        <div>
+            <div class="cp-page-title-row">
+                <h1 class="cp-page-title">Recetas continuas y suscripciones</h1>
+                <img src="~/img/icon-food-bag.svg" alt="" aria-hidden="true" class="recetas-header-icon" />
+            </div>
+            <p class="cp-page-subtitle">
+                Configura tratamientos recurrentes con cálculo automático de reposición y recordatorios.
+            </p>
+        </div>
+    </header>
+}
+
+<div class="recetas-workspace">
+    <!-- columna izquierda: tarjeta de Nueva receta continua -->
+    <section class="receta-form-card" aria-labelledby="nueva-receta-heading">
+        <div class="receta-form-head">
+            <span class="receta-form-badge" aria-hidden="true">
+                <span class="material-symbols-outlined">prescriptions</span>
+            </span>
+            <h2 id="nueva-receta-heading" class="receta-form-title">Nueva receta continua</h2>
+        </div>
+
+        @if (!esVeterinario)
+        {
+            <div class="receta-role-notice">
+                <span class="material-symbols-outlined" aria-hidden="true">info</span>
+                <span>
+                    Solo el personal con rol <strong>Veterinario</strong> puede emitir nuevas recetas continuas.
+                    Puedes consultar las recetas de cada mascota desde la tabla de la derecha.
+                </span>
+            </div>
+        }
+        else if (Model.Count == 0)
+        {
+            <div class="receta-role-notice">
+                <span class="material-symbols-outlined" aria-hidden="true">pets</span>
+                <span>
+                    Primero registra al menos una mascota desde el módulo de
+                    <a asp-controller="Tutores" asp-action="Index" class="cp-link">Tutores y Mascotas</a>
+                    para poder emitirle una receta continua.
+                </span>
+            </div>
+        }
+        else
+        {
+            <form asp-controller="Recetas" asp-action="Create" method="post" class="receta-form-fields" data-receta-calc-form>
+                <div class="cp-field">
+                    <label for="idx-MascotaId" class="cp-label">Paciente (Mascota)</label>
+                    <select id="idx-MascotaId" name="MascotaId" class="cp-input" required>
+                        @foreach (var m in Model)
+                        {
+                            <option value="@m.MascotaId">@m.Nombre — @m.TutorNombre (@m.Especie)</option>
+                        }
+                    </select>
+                </div>
+
+                <div class="cp-field">
+                    <label for="idx-Producto" class="cp-label">Medicamento del catálogo</label>
+                    <input id="idx-Producto" name="Producto" class="cp-input" required maxlength="150"
+                           placeholder="Ej. Apoquel 16 mg (30 tabletas)" />
+                </div>
+
+                <div class="cp-field">
+                    <label for="idx-Tratamiento" class="cp-label">Tratamiento (opcional)</label>
+                    <input id="idx-Tratamiento" name="Tratamiento" class="cp-input" maxlength="150"
+                           placeholder="Ej. Control dermatológico" />
+                </div>
+
+                <div class="receta-row-2">
+                    <div class="cp-field">
+                        <label for="idx-DosisCantidad" class="cp-label">Dosis</label>
+                        <input id="idx-DosisCantidad" name="DosisCantidad" type="number" step="0.01" min="0.01"
+                               value="1" class="cp-input" required data-calc="dosis" />
+                    </div>
+                    <div class="cp-field">
+                        <label for="idx-Unidad" class="cp-label">Unidad</label>
+                        <select id="idx-Unidad" name="Unidad" class="cp-input" required>
+                            @foreach (var unidad in PosologiaReceta.Unidades.Keys)
+                            {
+                                <option value="@unidad">@unidad</option>
+                            }
+                        </select>
+                    </div>
+                </div>
+
+                <div class="cp-field">
+                    <label for="idx-FrecuenciaHoras" class="cp-label">Frecuencia</label>
+                    <select id="idx-FrecuenciaHoras" name="FrecuenciaHoras" class="cp-input" required data-calc="horas">
+                        @foreach (var f in PosologiaReceta.Frecuencias)
+                        {
+                            <option value="@f.Horas" selected="@(f.Horas == 24)">@f.Texto</option>
+                        }
+                    </select>
+                </div>
+
+                <div class="receta-row-2">
+                    <div class="cp-field">
+                        <label for="idx-CantidadPorEntrega" class="cp-label">Unidades por entrega</label>
+                        <input id="idx-CantidadPorEntrega" name="CantidadPorEntrega" type="number" step="0.01" min="0.01"
+                               value="30" class="cp-input" required data-calc="cantidad" />
+                    </div>
+                    <div class="cp-field">
+                        <label for="idx-DuracionDias" class="cp-label">Duración del ciclo (días)</label>
+                        <input id="idx-DuracionDias" name="DuracionDias" type="number" min="1"
+                               value="90" class="cp-input" required data-calc="duracion" />
+                    </div>
+                </div>
+
+                <div class="receta-row-2">
+                    <div class="cp-field">
+                        <label for="idx-FechaInicio" class="cp-label">Fecha de inicio</label>
+                        <input id="idx-FechaInicio" name="FechaInicio" type="date" value="@hoyIso"
+                               class="cp-input" required data-calc="inicio" />
+                    </div>
+                    <div class="cp-field">
+                        <label for="idx-PrecioPorEntrega" class="cp-label">Precio por entrega (RD$)</label>
+                        <input id="idx-PrecioPorEntrega" name="PrecioPorEntrega" type="number" step="0.01" min="0.01"
+                               placeholder="2600.00" class="cp-input cp-mono" required />
+                    </div>
+                </div>
+
+                <!-- Tarjeta de cálculo automático (Figma 6:1289) -->
+                <div class="receta-calc-card" aria-live="polite">
+                    <div class="receta-calc-top">
+                        <span class="receta-calc-label">Primera fecha de reposición</span>
+                        <span class="material-symbols-outlined" aria-hidden="true">event_repeat</span>
+                    </div>
+                    <span class="receta-calc-date" data-calc-date>—</span>
+                    <p class="receta-calc-note" data-calc-note>
+                        Recordatorio automático WhatsApp activo 2 días antes.
+                    </p>
+                </div>
+
+                <button type="submit" class="cp-btn-primary receta-submit-btn">
+                    Guardar receta y activar suscripción
+                </button>
+            </form>
+        }
+    </section>
+
+    <!-- Columna derecha: Gestor de suscripciones activas (Figma 6:1302) -->
+    <section class="recetas-manager" aria-labelledby="gestor-heading">
+        <div class="recetas-manager-head">
+            <div class="recetas-manager-title-group">
+                <h2 id="gestor-heading" class="recetas-manager-title">Gestor de suscripciones activas</h2>
+                <span class="cp-pill cp-pill-recep">
+                    @(totalActivas == 1 ? "1 activa" : $"{totalActivas} activas")
+                </span>
+            </div>
+
+            <form asp-controller="Recetas" asp-action="Index" method="get" class="recetas-search-form" role="search">
+                <span class="material-symbols-outlined recetas-search-icon" aria-hidden="true">search</span>
+                <input type="search"
+                       name="texto"
+                       value="@texto"
+                       class="recetas-search-input"
+                       placeholder="Buscar mascota o tutor"
+                       aria-label="Buscar mascota o tutor" />
+                @if (!string.IsNullOrWhiteSpace(texto))
+                {
+                    <a asp-controller="Recetas" asp-action="Index" class="recetas-search-clear" title="Limpiar búsqueda" aria-label="Limpiar búsqueda">
+                        <span class="material-symbols-outlined" aria-hidden="true">close</span>
+                    </a>
+                }
+            </form>
+        </div>
+
+        @if (Model.Count == 0)
+        {
+            <div class="cp-card recetas-empty">
+                <h3 class="recetas-empty-title">
+                    @(string.IsNullOrWhiteSpace(texto) ? "No hay mascotas registradas todavía" : "No encontramos resultados")
+                </h3>
+                <p class="recetas-empty-text">
+                    @(string.IsNullOrWhiteSpace(texto)
+                        ? "Registra un tutor y sus mascotas primero para gestionar sus recetas y suscripciones."
+                        : "Prueba con otro nombre de mascota o tutor.")
+                </p>
+                <a asp-controller="Tutores" asp-action="Index" class="cp-btn-primary">
+                    Ir a Tutores y Mascotas
+                </a>
+            </div>
+        }
+        else
+        {
+            <div class="cp-table-card">
+                <table class="cp-table">
+                    <thead>
+                        <tr>
+                            <th scope="col">Paciente / Tutor</th>
+                            <th scope="col">Especie</th>
+                            <th scope="col">Estado</th>
+                            <th scope="col">Acciones</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var m in Model)
+                        {
+                            <tr>
+                                <td>
+                                    <a asp-controller="Recetas" asp-action="Mascota" asp-route-id="@m.MascotaId" class="receta-pet-name">
+                                        @m.Nombre
+                                    </a>
+                                    <span class="receta-pet-sub">@m.TutorNombre · <span class="cp-mono">@m.TutorTelefono</span></span>
+                                </td>
+                                <td>
+                                    <span class="cp-pill cp-pill-neutral">@m.Especie</span>
+                                </td>
+                                <td>
+                                    <div class="receta-actions-cell">
+                                        @if (m.SuscripcionesActivas > 0)
+                                        {
+                                            <span class="cp-pill cp-pill-vet">
+                                                @(m.SuscripcionesActivas == 1 ? "1 Activa" : $"{m.SuscripcionesActivas} Activas")
+                                            </span>
+                                        }
+                                        @if (m.SuscripcionesPausadas > 0)
+                                        {
+                                            <span class="cp-pill cp-pill-butter">
+                                                @(m.SuscripcionesPausadas == 1 ? "1 Pausada" : $"{m.SuscripcionesPausadas} Pausadas")
+                                            </span>
+                                        }
+                                        @if (m.SuscripcionesActivas == 0 && m.SuscripcionesPausadas == 0)
+                                        {
+                                            <span class="cp-pill cp-pill-neutral">Sin recetas</span>
+                                        }
+                                    </div>
+                                </td>
+                                <td>
+                                    <div class="receta-actions-cell">
+                                        <a asp-controller="Recetas" asp-action="Mascota" asp-route-id="@m.MascotaId" class="cp-btn-sm cp-btn-sm-lavender">
+                                            Ver recetas
+                                        </a>
+                                        @if (esVeterinario)
+                                        {
+                                            <a asp-controller="Recetas" asp-action="Create" asp-route-mascotaId="@m.MascotaId" class="cp-btn-sm cp-btn-sm-mint">
+                                                Nueva receta
+                                            </a>
+                                        }
+                                    </div>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        }
+    </section>
 </div>
 
-<p class="text-muted">
-    Elija la mascota para ver sus recetas y suscripciones@(esVeterinario ? " o registrar una receta nueva" : string.Empty).
-    Si la mascota no aparece, primero debe registrarse desde el perfil de su tutor.
-</p>
+@section Scripts {
+    <script>
+        (function () {
+            const form = document.querySelector('[data-receta-calc-form]');
+            if (!form) return;
 
-@if (Model.Count == 0)
-{
-    <div class="alert alert-info">No se encontraron mascotas registradas en la clínica.</div>
-}
-else
-{
-    <div class="table-responsive">
-        <table class="table table-sm align-middle">
-            <thead>
-                <tr>
-                    <th>Mascota</th>
-                    <th>Tutor</th>
-                    <th class="text-center">Activas</th>
-                    <th class="text-center">Pausadas</th>
-                    <th></th>
-                </tr>
-            </thead>
-            <tbody>
-                @foreach (var m in Model)
-                {
-                    <tr>
-                        <td><span class="fw-semibold">@m.Nombre</span> <span class="text-muted small">@m.Especie</span></td>
-                        <td>@m.TutorNombre<br /><span class="text-muted small">@m.TutorTelefono</span></td>
-                        <td class="text-center">@m.SuscripcionesActivas</td>
-                        <td class="text-center">@m.SuscripcionesPausadas</td>
-                        <td class="text-end text-nowrap">
-                            <a class="btn btn-sm btn-outline-secondary" asp-action="Mascota" asp-route-id="@m.MascotaId">Ver recetas</a>
-                            @if (esVeterinario)
-                            {
-                                <a class="btn btn-sm btn-success" asp-action="Create" asp-route-mascotaId="@m.MascotaId">Nueva receta</a>
-                            }
-                        </td>
-                    </tr>
+            const getVal = (key) => form.querySelector(`[data-calc="${key}"]`);
+            const dateOut = form.querySelector('[data-calc-date]');
+            const noteOut = form.querySelector('[data-calc-note]');
+
+            function calcular() {
+                const dosis = parseFloat(getVal('dosis')?.value);
+                const horas = parseInt(getVal('horas')?.value, 10);
+                const cantidad = parseFloat(getVal('cantidad')?.value);
+                const duracion = parseInt(getVal('duracion')?.value, 10);
+                const inicio = getVal('inicio')?.value;
+
+                if (!(dosis > 0 && horas > 0 && cantidad > 0 && inicio)) {
+                    dateOut.textContent = '—';
+                    noteOut.textContent = 'Completa dosis, frecuencia y cantidad para calcular la reposición.';
+                    return;
                 }
-            </tbody>
-        </table>
-    </div>
+
+                const dias = Math.floor((cantidad * horas) / (dosis * 24));
+                if (dias < 1) {
+                    dateOut.textContent = 'Revisar dosis';
+                    noteOut.textContent = 'La cantidad por entrega no alcanza ni para un día.';
+                    return;
+                }
+
+                const fecha = new Date(inicio + 'T00:00:00');
+                fecha.setDate(fecha.getDate() + dias);
+                dateOut.textContent = fecha.toLocaleDateString('es-DO', { day: '2-digit', month: 'short', year: 'numeric' });
+
+                let nota = `Cada entrega alcanza para ${dias} días. Recordatorio automático WhatsApp activo 2 días antes.`;
+                if (duracion > 0 && dias >= duracion) {
+                    nota = `Cada entrega alcanza para ${dias} días (cubre todo el tratamiento; no requiere suscripción).`;
+                }
+                noteOut.textContent = nota;
+            }
+
+            form.querySelectorAll('[data-calc]').forEach((el) => {
+                el.addEventListener('input', calcular);
+                el.addEventListener('change', calcular);
+            });
+            calcular();
+        })();
+    </script>
 }

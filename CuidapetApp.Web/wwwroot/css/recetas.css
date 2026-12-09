@@ -1,0 +1,426 @@
+.recetas-header-icon {
+    width: 33px;
+    height: 38px;
+    object-fit: contain;
+    flex-shrink: 0;
+}
+
+/* layout principal 2 columnas (formulario izquierda + gestor derecha) */
+.recetas-workspace {
+    display: grid;
+    grid-template-columns: minmax(320px, 400px) minmax(0, 1fr);
+    gap: 24px;
+    align-items: start;
+}
+
+/* tarjeta de creacion (izquierda en Index y principal en Create) */
+.receta-form-card {
+    background-color: var(--cp-surface);
+    border: 1px solid var(--cp-border);
+    border-radius: var(--cp-radius-lg);
+    padding: 24px;
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+}
+
+.receta-form-card--wide {
+    max-width: 760px;
+}
+
+.receta-form-head {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.receta-form-badge {
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    background-color: var(--cp-pastel-mint);
+    color: var(--cp-on-pastel-mint);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+}
+
+.receta-form-title {
+    font-size: 20px;
+    line-height: 26px;
+    margin: 0;
+}
+
+.receta-form-fields {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    margin: 0;
+}
+
+.receta-row-2 {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+}
+
+.receta-row-4 {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 12px;
+}
+
+.receta-textarea {
+    height: auto;
+    min-height: 76px;
+    padding: 10px 14px;
+    resize: vertical;
+}
+
+/* tarjeta verde de calculo automatico */
+.receta-calc-card {
+    background-color: rgba(199, 235, 216, 0.5);
+    border: 1px solid var(--cp-border);
+    border-radius: var(--cp-radius-lg);
+    padding: 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    color: var(--cp-on-pastel-mint);
+}
+
+.receta-calc-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+}
+
+.receta-calc-label {
+    font-size: 12px;
+    line-height: 16px;
+    letter-spacing: 0.2px;
+    font-weight: 700;
+}
+
+.receta-calc-date {
+    font-family: var(--cp-font-mono);
+    font-size: 18px;
+    line-height: 24px;
+    font-weight: 500;
+    color: var(--cp-on-pastel-mint);
+}
+
+.receta-calc-note {
+    margin: 0;
+    font-size: 13px;
+    line-height: 18px;
+    color: var(--cp-on-pastel-mint);
+}
+
+.receta-submit-btn {
+    width: 100%;
+}
+
+/* columna derecha: gestor de suscripciones activas */
+.recetas-manager {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    min-width: 0;
+}
+
+.recetas-manager-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+}
+
+.recetas-manager-title-group {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.recetas-manager-title {
+    font-size: 20px;
+    line-height: 26px;
+    margin: 0;
+}
+
+.recetas-search-form {
+    position: relative;
+    display: flex;
+    align-items: center;
+    min-width: 240px;
+    margin: 0;
+}
+
+.recetas-search-icon {
+    position: absolute;
+    left: 14px;
+    color: var(--cp-outline);
+    pointer-events: none;
+}
+
+.recetas-search-input {
+    width: 100%;
+    height: 40px;
+    padding: 0 36px 0 42px;
+    border-radius: var(--cp-radius-pill);
+    background-color: var(--cp-surface);
+    border: 1px solid var(--cp-border);
+    font-family: var(--cp-font-sans);
+    font-size: 14px;
+    color: var(--cp-text);
+}
+
+.recetas-search-input:focus {
+    outline: none;
+    border-color: var(--cp-primary);
+    box-shadow: 0 0 0 2px rgba(45, 105, 80, 0.2);
+}
+
+.recetas-search-clear {
+    position: absolute;
+    right: 10px;
+    color: var(--cp-outline);
+    display: inline-flex;
+    text-decoration: none;
+}
+
+/* celdas de tabla */
+.receta-pet-name {
+    display: block;
+    font-size: 16px;
+    line-height: 22px;
+    font-weight: 700;
+    color: var(--cp-text);
+    text-decoration: none;
+}
+
+.receta-pet-name:hover {
+    color: var(--cp-primary);
+    text-decoration: underline;
+}
+
+.receta-pet-sub {
+    display: block;
+    font-size: 13px;
+    line-height: 18px;
+    color: var(--cp-text-muted);
+}
+
+.receta-actions-cell {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+}
+
+/* botones de estado */
+.cp-btn-sm-butter {
+    background-color: var(--cp-pastel-butter);
+    color: var(--cp-on-pastel-butter);
+}
+
+.cp-btn-sm-butter:hover {
+    opacity: 0.9;
+}
+
+.cp-btn-sm-blush {
+    background-color: var(--cp-pastel-blush);
+    color: var(--cp-on-pastel-blush);
+}
+
+.cp-btn-sm-blush:hover {
+    opacity: 0.9;
+}
+
+.cp-btn-sm-lavender {
+    background-color: var(--cp-pastel-lavender);
+    color: var(--cp-on-pastel-lavender);
+}
+
+.cp-btn-sm-lavender:hover {
+    opacity: 0.9;
+}
+
+/* vista de detalle por mascota (mascota.cshtml) */
+.recetas-cards-stack {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+}
+
+.receta-detail-card {
+    background-color: var(--cp-surface);
+    border: 1px solid var(--cp-border);
+    border-radius: var(--cp-radius-lg);
+    padding: 20px 24px;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+}
+
+.receta-detail-card.is-cancelled {
+    opacity: 0.72;
+}
+
+.receta-detail-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding-bottom: 14px;
+    border-bottom: 1px solid var(--cp-border);
+}
+
+.receta-detail-title-group {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+}
+
+.receta-detail-title {
+    font-size: 18px;
+    line-height: 24px;
+    margin: 0;
+}
+
+.receta-detail-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+}
+
+.receta-inline-form {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    margin: 0;
+}
+
+.receta-motivo-input {
+    width: 170px;
+    height: 30px;
+    padding: 0 10px;
+    border-radius: var(--cp-radius-pill);
+    background-color: var(--cp-surface-input);
+    border: 1px solid var(--cp-border);
+    font-family: var(--cp-font-sans);
+    font-size: 12px;
+    color: var(--cp-text);
+}
+
+.receta-motivo-input:focus {
+    outline: none;
+    border-color: var(--cp-primary);
+}
+
+.receta-meta-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 14px;
+    margin: 0;
+}
+
+.receta-meta-item dt {
+    font-size: 12px;
+    line-height: 16px;
+    font-weight: 700;
+    color: var(--cp-text-muted);
+    margin-bottom: 2px;
+}
+
+.receta-meta-item dd {
+    margin: 0;
+    font-size: 14px;
+    line-height: 20px;
+    color: var(--cp-text);
+}
+
+.receta-indicaciones {
+    padding: 10px 14px;
+    border-radius: var(--cp-radius-input);
+    background-color: var(--cp-surface-input);
+    font-size: 13px;
+    color: var(--cp-text-muted);
+}
+
+.receta-history {
+    border-top: 1px solid var(--cp-surface-container);
+    padding-top: 10px;
+    font-size: 13px;
+    color: var(--cp-text-muted);
+}
+
+.receta-history summary {
+    cursor: pointer;
+    font-weight: 700;
+    color: var(--cp-text);
+}
+
+.receta-history ul {
+    margin: 8px 0 0;
+    padding-left: 18px;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+}
+
+.receta-role-notice {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    padding: 14px;
+    border-radius: var(--cp-radius-input);
+    background-color: var(--cp-surface-input);
+    border: 1px solid var(--cp-border);
+    font-size: 13px;
+    color: var(--cp-text-muted);
+}
+
+.recetas-empty {
+    text-align: center;
+    padding: 40px 24px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 10px;
+}
+
+.recetas-empty-title {
+    font-size: 20px;
+    margin: 0;
+}
+
+.recetas-empty-text {
+    max-width: 440px;
+    margin: 0;
+    color: var(--cp-text-muted);
+}
+
+@media (max-width: 1120px) {
+    .recetas-workspace {
+        grid-template-columns: 1fr;
+    }
+
+    .receta-meta-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+@media (max-width: 640px) {
+    .receta-row-2,
+    .receta-row-4,
+    .receta-meta-grid {
+        grid-template-columns: 1fr;
+    }
+}

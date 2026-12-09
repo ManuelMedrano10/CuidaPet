@@ -1,0 +1,44 @@
+@model ProductoInventarioRequestDto
+
+@{
+    ViewData["Title"] = "Editar medicamento";
+    var productoId = (int)ViewBag.ProductoId;
+}
+
+@section Styles {
+    <link rel="stylesheet" href="~/css/inventario.css" asp-append-version="true" />
+}
+
+@section PageHeader {
+    <header class="cp-page-header">
+        <div>
+            <a asp-controller="Inventario" asp-action="Details" asp-route-id="@productoId" class="cp-back-link">
+                <span class="material-symbols-outlined" aria-hidden="true">arrow_back</span>
+                <span>Volver al producto</span>
+            </a>
+            <div class="cp-page-title-row">
+                <h1 class="cp-page-title">Editar medicamento</h1>
+                <img src="~/img/icon-vet-kit.svg" alt="" aria-hidden="true" class="inventario-header-icon" />
+            </div>
+            <p class="cp-page-subtitle">Actualiza el nombre, presentación, precio o stock mínimo de alerta.</p>
+        </div>
+    </header>
+}
+
+<section class="cp-card cp-form-card">
+    <form asp-controller="Inventario" asp-action="Edit" asp-route-id="@productoId" method="post" class="cp-form-stack">
+        <partial name="_ProductoForm" model="Model" />
+
+        <div class="cp-form-actions">
+            <a asp-controller="Inventario" asp-action="Details" asp-route-id="@productoId" class="cp-btn-secondary">Cancelar</a>
+            <button type="submit" class="cp-btn-primary">
+                <span class="material-symbols-outlined" aria-hidden="true">save</span>
+                <span>Guardar cambios</span>
+            </button>
+        </div>
+    </form>
+</section>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

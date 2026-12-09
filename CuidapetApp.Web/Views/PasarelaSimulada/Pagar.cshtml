@@ -1,76 +1,91 @@
 @using CuidapetApp.Data.Services.Integraciones
 @model SesionPago
+
 @{
-    Layout = null;
+    ViewData["Title"] = "Pago con tarjeta";
+    Layout = "_AuthLayout";
 }
-<!DOCTYPE html>
-<html lang="es">
-<head>
-    <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Pago con tarjeta – Simulador de pasarela</title>
-    <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
-</head>
-<body class="bg-light">
-    <div class="bg-warning text-dark text-center small py-1">
-        Ambiente de pruebas · Simulador de la pasarela Azul / CardNET · No use tarjetas reales
+
+@section Styles {
+    <link rel="stylesheet" href="~/css/renovacion.css" asp-append-version="true" />
+}
+
+<div class="renov-shell">
+    <div class="sandbox-banner">
+        Ambiente de pruebas · Simulador Azul / CardNET · No use tarjetas reales
     </div>
-    <div class="container py-4">
-        <div class="row justify-content-center">
-            <div class="col-md-6 col-lg-5">
-                <div class="card shadow">
-                    <div class="card-header bg-primary text-white">
-                        <div class="fw-semibold">Pago seguro con tarjeta</div>
-                        <div class="small">Comercio: @Model.Comercio</div>
-                    </div>
-                    <div class="card-body">
-                        <div class="d-flex justify-content-between mb-3">
-                            <div>
-                                <div class="small text-muted">Pedido @Model.NumeroPedido</div>
-                                <div>@Model.Descripcion</div>
-                            </div>
-                            <div class="fs-5 fw-semibold text-nowrap">@FormatoLocal.Moneda(Model.Monto)</div>
-                        </div>
 
-                        @if (ViewBag.Error is string error)
-                        {
-                            <div class="alert alert-danger py-2" role="alert">@error</div>
-                        }
-
-                        <form method="post" asp-action="Pagar" asp-route-sesion="@Model.Id" autocomplete="off" novalidate>
-                            <div class="mb-3">
-                                <label for="numeroTarjeta" class="form-label">Número de tarjeta</label>
-                                <input id="numeroTarjeta" name="numeroTarjeta" class="form-control" inputmode="numeric"
-                                       placeholder="4111 1111 1111 1111" maxlength="23" required />
-                            </div>
-                            <div class="row">
-                                <div class="col-6 mb-3">
-                                    <label for="vencimiento" class="form-label">Vencimiento</label>
-                                    <input id="vencimiento" name="vencimiento" class="form-control" placeholder="MM/AA" maxlength="5" required />
-                                </div>
-                                <div class="col-6 mb-3">
-                                    <label for="cvv" class="form-label">CVV</label>
-                                    <input id="cvv" name="cvv" class="form-control" inputmode="numeric" maxlength="4" required />
-                                </div>
-                            </div>
-                            <button type="submit" class="btn btn-primary w-100">Pagar @FormatoLocal.Moneda(Model.Monto)</button>
-                        </form>
-
-                        <form method="post" asp-action="Cancelar" asp-route-sesion="@Model.Id" class="mt-2">
-                            <button type="submit" class="btn btn-link w-100 text-muted">Cancelar y volver</button>
-                        </form>
-
-                        <details class="small text-muted mt-2">
-                            <summary>Tarjetas de prueba</summary>
-                            <ul class="mb-0 mt-1">
-                                <li>Aprobada: @AzulCardNetSimulada.TarjetaAprobada, cualquier fecha futura, CVV 123</li>
-                                <li>Rechazada: @AzulCardNetSimulada.TarjetaRechazada</li>
-                            </ul>
-                        </details>
-                    </div>
-                </div>
+    <header class="renov-header">
+        <div class="renov-brand">
+            <div class="renov-logo" aria-hidden="true">
+                <span class="material-symbols-outlined">credit_card</span>
+            </div>
+            <div>
+                <span class="cp-serif renov-brand-name">Pago seguro</span>
+                <span class="renov-brand-sub">@Model.Comercio</span>
             </div>
         </div>
+        <span class="cp-pill cp-pill-recep">
+            <span class="material-symbols-outlined" aria-hidden="true">lock</span>
+            <span>SSL</span>
+        </span>
+    </header>
+
+    <div class="renov-body">
+        <div class="renov-summary-box">
+            <div class="renov-summary-row">
+                <span>Pedido <strong class="cp-mono">@Model.NumeroPedido</strong></span>
+                <span class="cp-mono"><strong>@FormatoLocal.Moneda(Model.Monto)</strong></span>
+            </div>
+            <span class="renov-subtitle">@Model.Descripcion</span>
+        </div>
+
+        @if (ViewBag.Error is string error)
+        {
+            <div class="cp-alert cp-alert-danger" role="alert">
+                <span class="material-symbols-outlined" aria-hidden="true">error</span>
+                <span>@error</span>
+            </div>
+        }
+
+        <form method="post" asp-controller="PasarelaSimulada" asp-action="Pagar" asp-route-sesion="@Model.Id"
+              autocomplete="off" novalidate class="cp-form-stack">
+            <div class="cp-field">
+                <label for="numeroTarjeta" class="cp-label">Número de tarjeta</label>
+                <div class="cp-input-group">
+                    <span class="material-symbols-outlined cp-input-icon" aria-hidden="true">credit_card</span>
+                    <input id="numeroTarjeta" name="numeroTarjeta" class="cp-input cp-input--with-icon cp-mono"
+                           inputmode="numeric" placeholder="4111 1111 1111 1111" maxlength="23" required />
+                </div>
+            </div>
+
+            <div class="cp-form-grid">
+                <div class="cp-field">
+                    <label for="vencimiento" class="cp-label">Vencimiento</label>
+                    <input id="vencimiento" name="vencimiento" class="cp-input cp-mono" placeholder="MM/AA" maxlength="5" required />
+                </div>
+                <div class="cp-field">
+                    <label for="cvv" class="cp-label">CVV</label>
+                    <input id="cvv" name="cvv" class="cp-input cp-mono" inputmode="numeric" placeholder="123" maxlength="4" required />
+                </div>
+            </div>
+
+            <button type="submit" class="cp-btn-indigo">
+                <span class="material-symbols-outlined" aria-hidden="true">lock</span>
+                <span>Pagar @FormatoLocal.Moneda(Model.Monto)</span>
+            </button>
+        </form>
+
+        <form method="post" asp-controller="PasarelaSimulada" asp-action="Cancelar" asp-route-sesion="@Model.Id" style="margin:0;">
+            <button type="submit" class="renov-cancel-btn">Cancelar y volver</button>
+        </form>
+
+        <details class="renov-test-cards">
+            <summary>Tarjetas de prueba</summary>
+            <ul>
+                <li><strong>Aprobada:</strong> <span class="cp-mono">@AzulCardNetSimulada.TarjetaAprobada</span>, fecha futura, CVV 123</li>
+                <li><strong>Rechazada:</strong> <span class="cp-mono">@AzulCardNetSimulada.TarjetaRechazada</span></li>
+            </ul>
+        </details>
     </div>
-</body>
-</html>
+</div>

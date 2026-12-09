@@ -1,113 +1,238 @@
 @model PanelPedidosDto
+
 @{
-    ViewData["Title"] = "Pedidos de renovación";
+    ViewData["Title"] = "Pedidos y Despacho";
     var hoy = (DateOnly)ViewBag.Hoy;
     var permiteSimularFecha = (bool)ViewBag.PermiteSimularFecha;
-    var pendientes = Model.Notificaciones.Where(n => !n.Leida).ToList();
+    var pendientesAviso = Model.Notificaciones.Count(n => !n.Leida);
+
+    var totalPagados = Model.Pedidos.Count(p => p.Estado == EstadoPedido.Pagado);
+    var totalDespachados = Model.Pedidos.Count(p => p.Estado == EstadoPedido.Despachado);
+    var totalPendientesPago = Model.Pedidos.Count(p => p.Estado == EstadoPedido.PendientePago);
 }
 
-<div class="d-flex flex-wrap justify-content-between align-items-center mb-3 gap-2">
-    <h1 class="h3 mb-0">Pedidos de renovación</h1>
+@section Styles {
+    <link rel="stylesheet" href="~/css/pedidos.css" asp-append-version="true" />
+}
 
-    @if (User.IsInRole(AppRoles.Administrador))
-    {
-        <form asp-action="EjecutarRecordatorios" method="post" class="d-flex gap-2 align-items-center">
+@section PageHeader {
+    <header class="cp-page-header">
+        <div>
+            <div class="cp-page-title-row">
+                <h1 class="cp-page-title">Pedidos pagados y despacho</h1>
+                <img src="~/img/icon-mouse.svg" alt="" aria-hidden="true" class="pedidos-header-icon" />
+            </div>
+            <p class="cp-page-subtitle">Cola de renovaciones aprobadas y listas para entrega o retiro.</p>
+        </div>
+
+        <div class="pedidos-header-right">
+            <div class="pedidos-filters" role="group" aria-label="Filtrar pedidos por estado">
+                <button type="button" class="filter-chip is-active" data-pedido-filter="all">
+                    Todos (@Model.Pedidos.Count)
+                </button>
+                <button type="button" class="filter-chip" data-pedido-filter="@((int)EstadoPedido.Pagado)">
+                    Listos (@totalPagados)
+                </button>
+                <button type="button" class="filter-chip" data-pedido-filter="@((int)EstadoPedido.Despachado)">
+                    Despachados (@totalDespachados)
+                </button>
+                @if (totalPendientesPago > 0)
+                {
+                    <button type="button" class="filter-chip" data-pedido-filter="@((int)EstadoPedido.PendientePago)">
+                        Pend. pago (@totalPendientesPago)
+                    </button>
+                }
+            </div>
+
+            <a asp-controller="Pedidos" asp-action="Mensajes" class="cp-btn-sm cp-btn-sm-mint">
+                <span class="material-symbols-outlined" aria-hidden="true">chat</span>
+                <span>WhatsApp</span>
+            </a>
+        </div>
+    </header>
+}
+
+@if (User.IsInRole(AppRoles.Administrador))
+{
+    <section class="pedidos-admin-bar" aria-label="Control de recordatorios">
+        <div class="pedidos-admin-info">
+            <span class="material-symbols-outlined" aria-hidden="true">notifications_active</span>
+            <span>Revisión manual de recordatorios de renovación</span>
+        </div>
+
+        <form asp-controller="Pedidos" asp-action="EjecutarRecordatorios" method="post" class="pedidos-admin-form">
             @if (permiteSimularFecha)
             {
-                <label for="fecha" class="small text-muted text-nowrap">Simular fecha</label>
-                <input id="fecha" name="fecha" type="date" class="form-control form-control-sm" value="@hoy.ToString("yyyy-MM-dd")" />
+                <label for="fecha" class="cp-label mb-0">Simular fecha</label>
+                <input id="fecha" name="fecha" type="date" class="pedidos-date-input" value="@hoy.ToString("yyyy-MM-dd")" />
             }
-            <button type="submit" class="btn btn-sm btn-outline-success text-nowrap">Ejecutar recordatorios</button>
+            <button type="submit" class="cp-btn-sm cp-btn-sm-primary">Ejecutar recordatorios</button>
         </form>
+    </section>
+}
+
+<!-- Tabla principal de pedidos (Figma 6:1466) -->
+<section class="pedidos-section" aria-label="Cola de pedidos">
+    @if (Model.Pedidos.Count == 0)
+    {
+        <div class="cp-card pedidos-empty">
+            <h2 class="pedidos-empty-title">Todavía no hay pedidos de renovación</h2>
+            <p class="pedidos-empty-text">
+                Cuando un tutor confirme su renovación desde el enlace de WhatsApp y complete el pago, el pedido aparecerá aquí listo para despachar.
+            </p>
+        </div>
     }
-</div>
-
-<h2 class="h5">Avisos para la clínica @if (pendientes.Count > 0) { <span class="badge bg-danger">@pendientes.Count</span> }</h2>
-@if (Model.Notificaciones.Count == 0)
-{
-    <p class="text-muted">No hay avisos.</p>
-}
-else
-{
-    <ul class="list-group mb-4">
-        @foreach (var n in Model.Notificaciones)
-        {
-            var esPendiente = n.Tipo == TipoNotificacionClinica.RenovacionPendiente;
-            <li class="list-group-item d-flex justify-content-between align-items-start gap-2 @(n.Leida ? "text-muted" : "")">
-                <div>
-                    <span class="badge @(esPendiente ? "bg-warning text-dark" : "bg-success")">
-                        @(esPendiente ? "Renovación pendiente" : "Pedido pagado")
-                    </span>
-                    <span class="ms-1">@n.Mensaje</span>
-                    <div class="small text-muted">@HoraLocal.DesdeUtc(n.CreatedAt).ToString("dd/MM/yyyy HH:mm")</div>
-                </div>
-                @if (!n.Leida)
-                {
-                    <form asp-action="MarcarLeida" asp-route-id="@n.Id" method="post">
-                        <button type="submit" class="btn btn-sm btn-outline-secondary text-nowrap">Marcar atendido</button>
-                    </form>
-                }
-            </li>
-        }
-    </ul>
-}
-
-<h2 class="h5">Pedidos</h2>
-@if (Model.Pedidos.Count == 0)
-{
-    <p class="text-muted">Todavía no hay pedidos de renovación.</p>
-}
-else
-{
-    <div class="table-responsive">
-        <table class="table table-sm align-middle">
-            <thead>
-                <tr>
-                    <th>Pedido</th>
-                    <th>Tutor / Mascota</th>
-                    <th>Producto</th>
-                    <th class="text-end">Monto</th>
-                    <th>Entrega</th>
-                    <th>Estado</th>
-                    <th>Próx. reposición</th>
-                    <th></th>
-                </tr>
-            </thead>
-            <tbody>
-                @foreach (var p in Model.Pedidos)
-                {
-                    var claseEstado = p.Estado switch
-                    {
-                        EstadoPedido.Pagado => "bg-success",
-                        EstadoPedido.Despachado => "bg-secondary",
-                        _ => "bg-light text-dark border"
-                    };
+    else
+    {
+        <div class="cp-table-card">
+            <table class="cp-table">
+                <thead>
                     <tr>
-                        <td class="fw-semibold">@p.Numero</td>
-                        <td>@p.TutorNombre<br /><span class="text-muted small">@p.MascotaNombre</span></td>
-                        <td>@p.Producto<br /><span class="text-muted small">@p.Dosis</span></td>
-                        <td class="text-end text-nowrap">@FormatoLocal.Moneda(p.Precio)</td>
-                        <td>
-                            @p.TipoEntrega.Texto()<br />
-                            <span class="small">@p.FechaEntrega.ToString("dd/MM/yyyy")</span>
-                            @if (!string.IsNullOrEmpty(p.DireccionEntrega))
-                            {
-                                <br /><span class="text-muted small">@p.DireccionEntrega</span>
-                            }
-                        </td>
-                        <td><span class="badge @claseEstado">@p.Estado.Texto()</span></td>
-                        <td>@(p.Estado == EstadoPedido.PendientePago ? "—" : p.ProximaReposicion?.ToString("dd/MM/yyyy"))</td>
-                        <td>
-                            @if (p.Estado == EstadoPedido.Pagado)
-                            {
-                                <form asp-action="MarcarDespachado" asp-route-id="@p.Id" method="post">
-                                    <button type="submit" class="btn btn-sm btn-success text-nowrap">Marcar despachado</button>
-                                </form>
-                            }
-                        </td>
+                        <th scope="col">Pedido</th>
+                        <th scope="col">Tutor / Mascota</th>
+                        <th scope="col">Detalle logístico</th>
+                        <th scope="col">Estado</th>
+                        <th scope="col">Acción</th>
                     </tr>
-                }
-            </tbody>
-        </table>
+                </thead>
+                <tbody>
+                    @foreach (var p in Model.Pedidos)
+                    {
+                        var esDelivery = p.TipoEntrega == TipoEntrega.Domicilio;
+                        var pillEstado = p.Estado switch
+                        {
+                            EstadoPedido.Pagado => "cp-pill-butter",
+                            EstadoPedido.Despachado => "cp-pill-vet",
+                            _ => "cp-pill-neutral"
+                        };
+                        var textoEstado = p.Estado switch
+                        {
+                            EstadoPedido.Pagado => "Pendiente de despacho",
+                            EstadoPedido.Despachado => "Entregado / Despachado",
+                            _ => p.Estado.Texto()
+                        };
+
+                        <tr data-pedido-row data-estado="@((int)p.Estado)">
+                            <td>
+                                <span class="pedido-numero">@p.Numero</span>
+                                <span class="pedido-monto">@FormatoLocal.Moneda(p.Precio)</span>
+                            </td>
+                            <td>
+                                <span class="pedido-cliente">@p.TutorNombre · @p.MascotaNombre</span>
+                                <span class="pedido-producto">@p.Producto · @p.Dosis</span>
+                            </td>
+                            <td>
+                                <div class="pedido-logistica">
+                                    <span class="cp-pill @(esDelivery ? "cp-pill-recep" : "cp-pill-vet")">
+                                        <span class="material-symbols-outlined" aria-hidden="true">
+                                            @(esDelivery ? "local_shipping" : "storefront")
+                                        </span>
+                                        <span>@p.TipoEntrega.Texto() · @p.FechaEntrega.ToString("dd/MM/yyyy")</span>
+                                    </span>
+                                    @if (!string.IsNullOrEmpty(p.DireccionEntrega))
+                                    {
+                                        <span class="pedido-direccion">@p.DireccionEntrega</span>
+                                    }
+                                    else if (!esDelivery)
+                                    {
+                                        <span class="pedido-direccion">Recepción · Listo para retirar</span>
+                                    }
+                                </div>
+                            </td>
+                            <td>
+                                <span class="cp-pill @pillEstado">@textoEstado</span>
+                                @if (p.Estado != EstadoPedido.PendientePago && p.ProximaReposicion.HasValue)
+                                {
+                                    <span class="cp-mono pedido-reposicion">
+                                        Próx.: @p.ProximaReposicion.Value.ToString("dd/MM/yyyy")
+                                    </span>
+                                }
+                            </td>
+                            <td>
+                                @if (p.Estado == EstadoPedido.Pagado)
+                                {
+                                    <form asp-controller="Pedidos" asp-action="MarcarDespachado" asp-route-id="@p.Id" method="post">
+                                        <button type="submit" class="cp-btn-sm cp-btn-sm-primary">Despachar</button>
+                                    </form>
+                                }
+                                else if (p.Estado == EstadoPedido.Despachado)
+                                {
+                                    <span class="cp-pill cp-pill-vet">Listo</span>
+                                }
+                                else
+                                {
+                                    <span class="cp-pill cp-pill-neutral">Esperando pago</span>
+                                }
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+</section>
+
+<!-- Avisos para la clínica -->
+<section class="pedidos-section" aria-labelledby="avisos-heading">
+    <div class="pedidos-section-head">
+        <h2 id="avisos-heading" class="pedidos-section-title">Avisos para la clínica</h2>
+        @if (pendientesAviso > 0)
+        {
+            <span class="cp-pill cp-pill-admin">@pendientesAviso pendientes</span>
+        }
     </div>
+
+    @if (Model.Notificaciones.Count == 0)
+    {
+        <div class="cp-card pedidos-empty">
+            <p class="pedidos-empty-text">No hay avisos pendientes para la clínica.</p>
+        </div>
+    }
+    else
+    {
+        <ul class="avisos-list">
+            @foreach (var n in Model.Notificaciones)
+            {
+                var esPendiente = n.Tipo == TipoNotificacionClinica.RenovacionPendiente;
+                <li class="aviso-item @(n.Leida ? "is-read" : "")">
+                    <div class="aviso-body">
+                        <div class="aviso-top">
+                            <span class="cp-pill @(esPendiente ? "cp-pill-butter" : "cp-pill-vet")">
+                                @(esPendiente ? "Renovación pendiente" : "Pedido pagado")
+                            </span>
+                            <span class="aviso-text">@n.Mensaje</span>
+                        </div>
+                        <span class="cp-mono aviso-date">@HoraLocal.DesdeUtc(n.CreatedAt).ToString("dd/MM/yyyy HH:mm")</span>
+                    </div>
+
+                    @if (!n.Leida)
+                    {
+                        <form asp-controller="Pedidos" asp-action="MarcarLeida" asp-route-id="@n.Id" method="post">
+                            <button type="submit" class="cp-btn-sm cp-btn-sm-mint">Marcar atendido</button>
+                        </form>
+                    }
+                </li>
+            }
+        </ul>
+    }
+</section>
+
+@section Scripts {
+    <script>
+        (function () {
+            const buttons = document.querySelectorAll('[data-pedido-filter]');
+            const rows = document.querySelectorAll('[data-pedido-row]');
+            if (!buttons.length || !rows.length) return;
+
+            buttons.forEach((btn) => {
+                btn.addEventListener('click', () => {
+                    const filtro = btn.dataset.pedidoFilter;
+                    buttons.forEach((b) => b.classList.toggle('is-active', b === btn));
+                    rows.forEach((row) => {
+                        row.hidden = filtro !== 'all' && row.dataset.estado !== filtro;
+                    });
+                });
+            });
+        })();
+    </script>
 }

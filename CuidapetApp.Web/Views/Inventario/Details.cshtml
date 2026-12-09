@@ -1,0 +1,148 @@
+@model ProductoInventarioListItemDto
+
+@{
+    ViewData["Title"] = Model.Nombre;
+    var movimientos = ViewBag.Movimientos as List<MovimientoInventarioItemDto> ?? [];
+    var esCritico = Model.CantidadDisponible == 0 || (Model.StockMinimo > 0 && Model.CantidadDisponible <= Model.StockMinimo / 2);
+    var esBajo = !esCritico && Model.TieneStockBajo;
+}
+
+@section Styles {
+    <link rel="stylesheet" href="~/css/inventario.css" asp-append-version="true" />
+}
+
+@section PageHeader {
+    <header class="cp-page-header">
+        <div>
+            <a asp-controller="Inventario" asp-action="Index" class="cp-back-link">
+                <span class="material-symbols-outlined" aria-hidden="true">arrow_back</span>
+                <span>Volver al inventario</span>
+            </a>
+            <div class="cp-page-title-row">
+                <h1 class="cp-page-title">@Model.Nombre</h1>
+                <span class="cp-pill @(esCritico ? "cp-pill-admin" : esBajo ? "cp-pill-butter" : "cp-pill-vet")">
+                    @(esCritico ? "Crítico" : esBajo ? "Stock bajo" : "Óptimo")
+                </span>
+            </div>
+            <p class="cp-page-subtitle">@Model.Presentacion</p>
+        </div>
+
+        <a asp-controller="Inventario" asp-action="Edit" asp-route-id="@Model.Id" class="cp-btn-secondary">
+            <span class="material-symbols-outlined" aria-hidden="true">edit</span>
+            <span>Editar producto</span>
+        </a>
+    </header>
+}
+
+<div class="inventario-workspace">
+    <!-- columna izquierda: resumen y kardex de movimientos -->
+    <section class="inventario-catalog">
+        <div class="inv-kpi-strip">
+            <div class="inv-kpi-box">
+                <span class="inv-kpi-label">Stock disponible</span>
+                <span class="cp-serif inv-kpi-value">@Model.CantidadDisponible</span>
+            </div>
+            <div class="inv-kpi-box">
+                <span class="inv-kpi-label">Stock mínimo</span>
+                <span class="cp-serif inv-kpi-value">@Model.StockMinimo</span>
+            </div>
+            <div class="inv-kpi-box">
+                <span class="inv-kpi-label">Precio unitario</span>
+                <span class="cp-mono inv-kpi-value">@FormatoLocal.Moneda(Model.Precio)</span>
+            </div>
+        </div>
+
+        <h2 class="inv-section-title">Historial de movimientos (@movimientos.Count)</h2>
+
+        @if (movimientos.Count == 0)
+        {
+            <div class="cp-card inv-empty">
+                <p class="inv-empty-text">Aún no se han registrado movimientos para este medicamento.</p>
+            </div>
+        }
+        else
+        {
+            <div class="cp-table-card">
+                <table class="cp-table">
+                    <thead>
+                        <tr>
+                            <th scope="col">Fecha</th>
+                            <th scope="col">Tipo</th>
+                            <th scope="col">Cantidad</th>
+                            <th scope="col">Resultante</th>
+                            <th scope="col">Motivo / Ref.</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var mov in movimientos)
+                        {
+                            var pillTipo = mov.Tipo switch
+                            {
+                                TipoMovimientoInventario.Entrada => "cp-pill-vet",
+                                TipoMovimientoInventario.AjusteManual => "cp-pill-butter",
+                                _ => "cp-pill-recep"
+                            };
+                            var textoTipo = mov.Tipo switch
+                            {
+                                TipoMovimientoInventario.Entrada => "Entrada",
+                                TipoMovimientoInventario.AjusteManual => "Ajuste manual",
+                                _ => "Pedido"
+                            };
+
+                            <tr>
+                                <td class="cp-mono">@HoraLocal.DesdeUtc(mov.Fecha).ToString("dd/MM/yyyy HH:mm")</td>
+                                <td><span class="cp-pill @pillTipo">@textoTipo</span></td>
+                                <td class="cp-mono @(mov.CantidadDelta >= 0 ? "inv-delta-pos" : "inv-delta-neg")">
+                                    @(mov.CantidadDelta >= 0 ? $"+{mov.CantidadDelta}" : mov.CantidadDelta.ToString())
+                                </td>
+                                <td class="cp-mono">@mov.StockResultante</td>
+                                <td>
+                                    <span>@(mov.Motivo ?? mov.PedidoReferencia ?? "—")</span>
+                                    @if (!string.IsNullOrWhiteSpace(mov.UsuarioNombre))
+                                    {
+                                        <span class="cp-field-hint" style="display:block;">Por: @mov.UsuarioNombre</span>
+                                    }
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        }
+    </section>
+
+    <!-- columna derecha: formularios rapidos de entrada y ajuste -->
+    <aside class="inv-side-stack">
+        <div class="inv-panel-card">
+            <h2 class="inv-panel-title">Registrar entrada</h2>
+            <form asp-controller="Inventario" asp-action="RegistrarEntrada" method="post" class="inv-form">
+                <input type="hidden" name="ProductoInventarioId" value="@Model.Id" />
+                <div class="cp-field">
+                    <label for="det-entrada-cant" class="cp-label">Sumar unidades</label>
+                    <input id="det-entrada-cant" name="Cantidad" type="number" min="1" value="10" class="cp-input cp-mono" required />
+                </div>
+                <div class="cp-field">
+                    <label for="det-entrada-motivo" class="cp-label">Lote / Proveedor</label>
+                    <input id="det-entrada-motivo" name="Motivo" type="text" maxlength="250" class="cp-input" placeholder="Ej. Lote #Z-884 · Zoetis RD" />
+                </div>
+                <button type="submit" class="cp-btn-primary inv-submit-btn">Confirmar ingreso</button>
+            </form>
+        </div>
+
+        <div class="inv-panel-card">
+            <h2 class="inv-panel-title">Ajuste manual</h2>
+            <form asp-controller="Inventario" asp-action="RegistrarAjuste" method="post" class="inv-form">
+                <input type="hidden" name="ProductoInventarioId" value="@Model.Id" />
+                <div class="cp-field">
+                    <label for="det-ajuste-cant" class="cp-label">Ajuste (+ o -)</label>
+                    <input id="det-ajuste-cant" name="Cantidad" type="number" class="cp-input cp-mono" placeholder="Ej. -2 o 5" required />
+                </div>
+                <div class="cp-field">
+                    <label for="det-ajuste-motivo" class="cp-label">Motivo</label>
+                    <input id="det-ajuste-motivo" name="Motivo" type="text" maxlength="250" class="cp-input" placeholder="Ej. Conteo físico" required />
+                </div>
+                <button type="submit" class="cp-btn-secondary inv-submit-btn">Aplicar ajuste</button>
+            </form>
+        </div>
+    </aside>
+</div>

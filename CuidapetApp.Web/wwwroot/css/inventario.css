@@ -1,0 +1,236 @@
+﻿.inventario-header-icon {
+    width: 49px;
+    height: 39px;
+    object-fit: contain;
+    flex-shrink: 0;
+}
+
+.inventario-workspace {
+    display: grid;
+    grid-template-columns: minmax(0, 2fr) minmax(300px, 1fr);
+    gap: 24px;
+    align-items: start;
+}
+
+.inventario-catalog {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    min-width: 0;
+}
+
+.inventario-alert-banner {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 12px 18px;
+    border-radius: var(--cp-radius-lg);
+    background-color: rgba(255, 242, 184, 0.55);
+    border: 1px solid var(--cp-border);
+    color: var(--cp-on-pastel-butter);
+    font-size: 14px;
+}
+
+.inventario-alert-left {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    font-weight: 700;
+}
+
+/* celdas y filas de tabla de inventario */
+.cp-table tbody tr.inv-row--critical {
+    background-color: rgba(250, 220, 224, 0.25);
+}
+
+.cp-table tbody tr.inv-row--critical:hover {
+    background-color: rgba(250, 220, 224, 0.4);
+}
+
+.cp-table tbody tr.inv-row--low {
+    background-color: rgba(255, 242, 184, 0.3);
+}
+
+.cp-table tbody tr.inv-row--low:hover {
+    background-color: rgba(255, 242, 184, 0.45);
+}
+
+.inv-med-link {
+    display: block;
+    font-size: 16px;
+    line-height: 22px;
+    font-weight: 700;
+    color: var(--cp-text);
+    text-decoration: none;
+}
+
+.inv-med-link:hover {
+    color: var(--cp-primary);
+    text-decoration: underline;
+}
+
+.inv-presentacion {
+    font-size: 14px;
+    color: var(--cp-text-muted);
+}
+
+.inv-stock-ratio {
+    font-family: var(--cp-font-mono);
+    font-size: 13px;
+    font-weight: 500;
+    font-variant-numeric: tabular-nums;
+}
+
+.inv-stock-ratio--critical {
+    color: var(--cp-on-pastel-blush);
+}
+
+.inv-stock-ratio--low {
+    color: var(--cp-on-pastel-butter);
+}
+
+.inv-stock-ratio--ok {
+    color: var(--cp-text);
+}
+
+/* panel derecho: Entrada / Ajuste de mercancia */
+.inv-side-stack {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+}
+
+.inv-panel-card {
+    background-color: var(--cp-surface);
+    border: 1px solid var(--cp-border);
+    border-radius: var(--cp-radius-lg);
+    padding: 24px;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+}
+
+.inv-panel-title {
+    font-size: 20px;
+    line-height: 26px;
+    margin: 0;
+}
+
+.inv-tabs {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 6px;
+    padding: 4px;
+    border-radius: var(--cp-radius-pill);
+    background-color: var(--cp-surface-input);
+    border: 1px solid var(--cp-border);
+}
+
+.inv-tab-btn {
+    height: 34px;
+    border: none;
+    border-radius: var(--cp-radius-pill);
+    background: transparent;
+    color: var(--cp-text-muted);
+    font-family: var(--cp-font-sans);
+    font-size: 12px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: background-color var(--cp-transition-fast), color var(--cp-transition-fast);
+}
+
+.inv-tab-btn.is-active {
+    background-color: var(--cp-pastel-mint);
+    color: var(--cp-on-pastel-mint);
+}
+
+.inv-form {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    margin: 0;
+}
+
+.inv-submit-btn {
+    width: 100%;
+    margin-top: 4px;
+}
+
+/* resumen en Details */
+.inv-kpi-strip {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 14px;
+}
+
+.inv-kpi-box {
+    background-color: var(--cp-surface);
+    border: 1px solid var(--cp-border);
+    border-radius: var(--cp-radius-lg);
+    padding: 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+}
+
+.inv-kpi-label {
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--cp-text-muted);
+}
+
+.inv-kpi-value {
+    font-size: 24px;
+    line-height: 30px;
+    color: var(--cp-text);
+}
+
+.inv-delta-pos {
+    color: var(--cp-primary);
+    font-weight: 700;
+}
+
+.inv-delta-neg {
+    color: var(--cp-danger);
+    font-weight: 700;
+}
+
+.inv-section-title {
+    font-size: 20px;
+    line-height: 26px;
+    margin: 0;
+}
+
+.inv-empty {
+    text-align: center;
+    padding: 40px 24px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 10px;
+}
+
+.inv-empty-title {
+    font-size: 20px;
+    margin: 0;
+}
+
+.inv-empty-text {
+    max-width: 440px;
+    margin: 0;
+    color: var(--cp-text-muted);
+}
+
+@media (max-width: 1120px) {
+    .inventario-workspace {
+        grid-template-columns: 1fr;
+    }
+}
+
+@media (max-width: 640px) {
+    .inv-kpi-strip {
+        grid-template-columns: 1fr;
+    }
+}

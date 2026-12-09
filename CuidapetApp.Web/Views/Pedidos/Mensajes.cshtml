@@ -1,32 +1,54 @@
 @model List<MensajeWhatsApp>
+
 @{
     ViewData["Title"] = "Mensajes WhatsApp";
 }
 
-<h1 class="h3">Mensajes de WhatsApp enviados</h1>
-<p class="text-muted">
-    Bandeja del simulador de WhatsApp: aquí aparecen los recordatorios y confirmaciones que recibiría cada tutor.
-</p>
+@section Styles {
+    <link rel="stylesheet" href="~/css/pedidos.css" asp-append-version="true" />
+}
+
+@section PageHeader {
+    <header class="cp-page-header">
+        <div>
+            <a asp-controller="Pedidos" asp-action="Index" class="cp-back-link">
+                <span class="material-symbols-outlined" aria-hidden="true">arrow_back</span>
+                <span>Volver a pedidos y despacho</span>
+            </a>
+            <div class="cp-page-title-row">
+                <h1 class="cp-page-title">Mensajes de WhatsApp enviados</h1>
+                <img src="~/img/icon-mouse.svg" alt="" aria-hidden="true" class="pedidos-header-icon" />
+            </div>
+            <p class="cp-page-subtitle">
+                Bandeja del simulador de WhatsApp: aquí aparecen los recordatorios y confirmaciones que recibiría cada tutor.
+            </p>
+        </div>
+    </header>
+}
 
 @if (Model.Count == 0)
 {
-    <p class="text-muted">Todavía no se ha enviado ningún mensaje.</p>
+    <div class="cp-card pedidos-empty">
+        <h2 class="pedidos-empty-title">Todavía no se ha enviado ningún mensaje</h2>
+        <p class="pedidos-empty-text">
+            Cuando se ejecuten recordatorios o se confirme una renovación, los mensajes aparecerán aquí con su enlace de prueba.
+        </p>
+    </div>
 }
 else
 {
-    <div class="d-flex flex-column gap-2">
+    <section class="wa-messages-list" aria-label="Bandeja de mensajes enviados">
         @foreach (var m in Model)
         {
-            <div class="card">
-                <div class="card-body py-2">
-                    <div class="small text-muted mb-1">
-                        Para <strong>@m.Telefono</strong> · @HoraLocal.DesdeUtc(m.EnviadoAt).ToString("dd/MM/yyyy HH:mm")
-                    </div>
-                    <div class="mensaje-whatsapp">@MensajeConEnlace(m.Texto)</div>
+            <article class="wa-message-card">
+                <div class="wa-message-meta">
+                    <span>Para <strong class="cp-mono">@m.Telefono</strong></span>
+                    <span class="cp-mono">@HoraLocal.DesdeUtc(m.EnviadoAt).ToString("dd/MM/yyyy HH:mm")</span>
                 </div>
-            </div>
+                <div class="wa-message-text">@MensajeConEnlace(m.Texto)</div>
+            </article>
         }
-    </div>
+    </section>
 }
 
 @functions {
