@@ -1,4 +1,4 @@
-﻿
+﻿using CuidapetApp.Data.Entities.Enums;
 namespace CuidapetApp.Data.Entities
 {
     /// <summary>
