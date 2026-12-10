@@ -1,0 +1,186 @@
+﻿
+/* Contenedor principal */
+.seg-workspace {
+    display: flex;
+    flex-direction: column;
+    gap: 24px;
+    min-width: 0;
+}
+
+/* Títulos de sección */
+.seg-section-title {
+    margin: 0;
+    font-size: 20px;
+    line-height: 26px;
+}
+
+/* Filtros */
+.seg-filter-card {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+}
+
+.seg-filter-form {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: end;
+    gap: 16px;
+}
+
+    .seg-filter-form .cp-field {
+        min-width: 180px;
+    }
+
+/* Listado */
+.seg-list-section {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+}
+
+.seg-list-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+}
+
+.seg-list-section .cp-table-card {
+    overflow-x: auto;
+}
+
+.seg-list-section .cp-table {
+    min-width: 900px;
+}
+
+/* Acciones */
+.seg-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+}
+
+/* Formulario de contacto */
+.seg-contact-form {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 14px;
+    padding: 20px;
+    background-color: var(--cp-surface-input);
+    border-radius: var(--cp-radius-lg);
+}
+
+    .seg-contact-form h3 {
+        grid-column: 1 / -1;
+        margin: 0;
+        font-size: 18px;
+    }
+
+    .seg-contact-form .cp-field:last-of-type {
+        grid-column: 1 / -1;
+    }
+
+    .seg-contact-form button {
+        grid-column: 1 / -1;
+        justify-self: start;
+    }
+
+/* Formulario de cancelación */
+.seg-cancel-form {
+    margin-top: 12px;
+    display: flex;
+    justify-content: flex-end;
+}
+
+/* Estado vacío */
+.seg-empty {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 10px;
+    padding: 48px 24px;
+    text-align: center;
+}
+
+    .seg-empty h3 {
+        margin: 0;
+        font-size: 20px;
+    }
+
+    .seg-empty p {
+        max-width: 440px;
+        margin: 0;
+        color: var(--cp-text-muted);
+    }
+
+/* Responsive */
+@media (max-width: 640px) {
+    .seg-filter-form {
+        flex-direction: column;
+        align-items: stretch;
+    }
+
+        .seg-filter-form .cp-field {
+            width: 100%;
+        }
+
+    .seg-contact-form {
+        grid-template-columns: 1fr;
+    }
+
+        .seg-contact-form h3,
+        .seg-contact-form .cp-field:last-of-type,
+        .seg-contact-form button {
+            grid-column: 1;
+        }
+
+    .seg-list-header {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+}
+
+/* Historial de seguimientos */
+.seg-history-content {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    padding: 20px;
+    background-color: var(--cp-surface-input);
+    border-radius: var(--cp-radius-lg);
+}
+
+    .seg-history-content h3 {
+        margin: 0;
+        font-size: 18px;
+    }
+
+.seg-history-results {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+    .seg-history-results > p {
+        margin: 0;
+        color: var(--cp-text-muted);
+    }
+
+.seg-history-item {
+    padding: 14px;
+    background-color: var(--cp-surface);
+    border: 1px solid var(--cp-border);
+    border-radius: var(--cp-radius-lg);
+}
+
+    .seg-history-item strong {
+        color: var(--cp-text);
+    }
+
+    .seg-history-item p {
+        margin: 6px 0 0;
+        color: var(--cp-text-muted);
+        font-size: 14px;
+    }

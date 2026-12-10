@@ -30,6 +30,9 @@ namespace CuidapetApp.Data.Context
         public DbSet<Receta> Recetas => Set<Receta>();
         public DbSet<CambioSuscripcion> CambiosSuscripcion => Set<CambioSuscripcion>();
 
+        //HU-004: Seguimiento de tutor con renovación pendiente
+        public DbSet<Seguimiento> Seguimientos => Set<Seguimiento>();
+
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {
             base.OnModelCreating(modelBuilder);
