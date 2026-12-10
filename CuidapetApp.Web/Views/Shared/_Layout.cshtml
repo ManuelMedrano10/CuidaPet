@@ -6,6 +6,7 @@
     var isRecetas = string.Equals(currentController, "Recetas", StringComparison.OrdinalIgnoreCase);
     var isPedidos = string.Equals(currentController, "Pedidos", StringComparison.OrdinalIgnoreCase);
     var isInventario = string.Equals(currentController, "Inventario", StringComparison.OrdinalIgnoreCase);
+    var isSeguimiento = string.Equals(currentController, "Seguimiento", StringComparison.OrdinalIgnoreCase);
 
     var isAuthenticated = User.Identity?.IsAuthenticated == true;
     var userName = isAuthenticated && !string.IsNullOrWhiteSpace(User.Identity?.Name)
@@ -86,12 +87,14 @@
                         </span>
                     </a>
 
-                    <span class="cp-nav-item is-disabled" aria-disabled="true" title="Próximamente">
+                    <a asp-controller="Seguimiento"
+                       asp-action="Index"
+                       class="cp-nav-item @(isSeguimiento ? "is-active" : "")">
                         <span class="cp-nav-item-main">
                             <span class="material-symbols-outlined" aria-hidden="true">schedule</span>
                             <span>Atrasos (CRM)</span>
                         </span>
-                    </span>
+                    </a>
                 </nav>
             </div>
 
