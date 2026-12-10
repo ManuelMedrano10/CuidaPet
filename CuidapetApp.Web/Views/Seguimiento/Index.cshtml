@@ -1,0 +1,313 @@
+﻿
+@model List<RenovacionPendienteDto>
+
+@{
+    ViewData["Title"] = "Seguimiento de renovaciones";
+}
+
+@section Styles {
+    <link rel="stylesheet" href="~/css/seguimiento.css" asp-append-version="true" />
+}
+
+@section PageHeader {
+    <header class="cp-page-header">
+        <div>
+            <h1 class="cp-page-title">Seguimiento de renovaciones</h1>
+            <p class="cp-page-subtitle">
+                Contacta a los tutores que tienen tratamientos pendientes de renovación.
+            </p>
+        </div>
+    </header>
+}
+
+<div class="seg-workspace">
+
+    <!-- Filtros -->
+    <section class="cp-card seg-filter-card">
+        <h2 class="seg-section-title">Filtrar por días de atraso</h2>
+
+        <form asp-controller="Seguimiento"
+              asp-action="Index"
+              method="get"
+              class="seg-filter-form">
+
+            <div class="cp-field">
+                <label class="cp-label" for="diasMinimos">Desde (días)</label>
+                <input class="cp-input"
+                       type="number"
+                       id="diasMinimos"
+                       name="diasMinimos"
+                       min="0"
+                       value="@ViewBag.DiasMinimos" />
+            </div>
+
+            <div class="cp-field">
+                <label class="cp-label" for="diasMaximos">Hasta (días)</label>
+                <input class="cp-input"
+                       type="number"
+                       id="diasMaximos"
+                       name="diasMaximos"
+                       min="0"
+                       value="@ViewBag.DiasMaximos" />
+            </div>
+
+            <button type="submit" class="cp-btn-primary">
+                Filtrar
+            </button>
+
+            <a asp-controller="Seguimiento"
+               asp-action="Index"
+               class="cp-btn-secondary">
+                Limpiar
+            </a>
+        </form>
+    </section>
+
+    <!-- Listado -->
+    <section class="seg-list-section">
+
+        <div class="seg-list-header">
+            <h2 class="seg-section-title">Clientes pendientes</h2>
+            <span class="cp-pill cp-pill-butter">
+                @Model.Count pendientes
+            </span>
+        </div>
+
+        @if (Model.Count == 0)
+        {
+            <div class="cp-card seg-empty">
+                <h3>No hay clientes pendientes</h3>
+                <p>
+                    Actualmente no existen suscripciones que requieran
+                    seguimiento o que coincidan con los filtros seleccionados.
+                </p>
+            </div>
+        }
+        else
+        {
+            <div class="cp-table-card">
+                <table class="cp-table">
+                    <thead>
+                        <tr>
+                            <th>Tutor</th>
+                            <th>Mascota</th>
+                            <th>Tratamiento</th>
+                            <th>Teléfono</th>
+                            <th>Fecha de reposición</th>
+                            <th>Días de atraso</th>
+                            <th>Acciones</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+                        @foreach (var item in Model)
+                        {
+                            <tr>
+                                <td>@item.TutorNombre</td>
+                                <td>@item.MascotaNombre</td>
+                                <td>@item.Tratamiento</td>
+                                <td>@item.Telefono</td>
+                                <td>@item.FechaReposicion.ToString("dd/MM/yyyy")</td>
+                                <td>
+                                    <span class="cp-pill cp-pill-butter">
+                                        @item.DiasAtraso días
+                                    </span>
+                                </td>
+                                <td>
+                                    <div class="seg-actions">
+                                        <button type="button"
+                                                class="cp-btn-primary"
+                                                data-seg-toggle="@item.SuscripcionId">
+                                            Registrar
+                                        </button>
+
+                                        <button type="button"
+                                                class="cp-btn-secondary"
+                                                data-seg-history="@item.SuscripcionId"
+                                                data-url="@Url.Action("Historial", "Seguimiento", new { suscripcionId = item.SuscripcionId })">
+                                            Historial
+                                        </button>
+                                    </div>
+                                </td>
+                            </tr>
+
+                            <tr id="seg-form-@item.SuscripcionId" hidden>
+                                <td colspan="7">
+                                    <form asp-controller="Seguimiento"
+                                          asp-action="Registrar"
+                                          method="post"
+                                          class="seg-contact-form">
+
+                                        <input type="hidden"
+                                               name="SuscripcionId"
+                                               value="@item.SuscripcionId" />
+
+                                        <h3>Registrar seguimiento: @item.MascotaNombre</h3>
+
+                                        <div class="cp-field">
+                                            <label class="cp-label">Medio de contacto</label>
+                                            <select name="MedioContacto"
+                                                    class="cp-input"
+                                                    required>
+                                                <option value="1">Llamada</option>
+                                                <option value="2">WhatsApp</option>
+                                                <option value="3">Correo electrónico</option>
+                                                <option value="4">Presencial</option>
+                                            </select>
+                                        </div>
+
+                                        <div class="cp-field">
+                                            <label class="cp-label">Resultado</label>
+                                            <select name="Resultado"
+                                                    class="cp-input"
+                                                    required>
+                                                <option value="1">Sin respuesta</option>
+                                                <option value="2">Interesado</option>
+                                                <option value="3">Renovará</option>
+                                                <option value="4">No continuará</option>
+                                                <option value="5">Otro</option>
+                                            </select>
+                                        </div>
+
+                                        <div class="cp-field">
+                                            <label class="cp-label">Observaciones</label>
+                                            <textarea name="Observaciones"
+                                                      class="cp-input"
+                                                      maxlength="500"
+                                                      rows="3"></textarea>
+                                        </div>
+
+                                        <button type="submit" class="cp-btn-primary">
+                                            Guardar seguimiento
+                                        </button>
+                                    </form>
+
+                                    <form asp-controller="Seguimiento"
+                                          asp-action="Cancelar"
+                                          method="post"
+                                          class="seg-cancel-form">
+
+                                        <input type="hidden"
+                                               name="suscripcionId"
+                                               value="@item.SuscripcionId" />
+
+                                        <button type="submit"
+                                                class="cp-btn-secondary"
+                                                onclick="return confirm('¿Está seguro de cancelar esta suscripción?');">
+                                            Cancelar suscripción
+                                        </button>
+                                    </form>
+                                </td>
+                            </tr>
+                            <tr id="seg-history-@item.SuscripcionId" hidden>
+                                <td colspan="7">
+                                    <div class="seg-history-content">
+                                        <h3>Historial de seguimiento: @item.MascotaNombre</h3>
+
+                                        <div class="seg-history-results">
+                                            <p>Presiona Historial para consultar los registros.</p>
+                                        </div>
+                                    </div>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        }
+    </section>
+</div>
+
+@section Scripts {
+    <script>
+        // Mostrar u ocultar el formulario de seguimiento
+        document.querySelectorAll('[data-seg-toggle]').forEach(button => {
+            button.addEventListener('click', () => {
+                const id = button.dataset.segToggle;
+                const row = document.getElementById(`seg-form-${id}`);
+
+                row.hidden = !row.hidden;
+            });
+        });
+
+        // Consultar historial de seguimientos
+        document.querySelectorAll('[data-seg-history]').forEach(button => {
+            button.addEventListener('click', async () => {
+                const id = button.dataset.segHistory;
+                const row = document.getElementById(`seg-history-${id}`);
+                const results = row.querySelector('.seg-history-results');
+
+                if (!row.hidden) {
+                    row.hidden = true;
+                    return;
+                }
+
+                row.hidden = false;
+                results.textContent = 'Cargando historial...';
+
+                try {
+                    const response = await fetch(button.dataset.url);
+
+                    if (!response.ok) {
+                        throw new Error('No se pudo consultar el historial.');
+                    }
+
+                    const historial = await response.json();
+
+                    results.replaceChildren();
+
+                    if (historial.length === 0) {
+                        const empty = document.createElement('p');
+                        empty.textContent = 'Todavía no existen seguimientos registrados.';
+                        results.appendChild(empty);
+                        return;
+                    }
+
+                    const medios = {
+                        1: 'Llamada',
+                        2: 'WhatsApp',
+                        3: 'Correo electrónico',
+                        4: 'Presencial'
+                    };
+
+                    const resultados = {
+                        1: 'Sin respuesta',
+                        2: 'Interesado',
+                        3: 'Renovará',
+                        4: 'No continuará',
+                        5: 'Otro'
+                    };
+
+                    historial.forEach(item => {
+                        const card = document.createElement('div');
+                        card.className = 'seg-history-item';
+
+                        const date = document.createElement('strong');
+                        date.textContent = new Date(item.fecha).toLocaleString();
+
+                        const details = document.createElement('p');
+                        details.textContent =
+                            `Medio: ${medios[item.medioContacto] ?? 'Desconocido'} | ` +
+                            `Resultado: ${resultados[item.resultado] ?? 'Desconocido'}`;
+
+                        const user = document.createElement('p');
+                        user.textContent = `Registrado por: ${item.usuarioNombre}`;
+
+                        card.append(date, details, user);
+
+                        if (item.observaciones) {
+                            const notes = document.createElement('p');
+                            notes.textContent = `Observaciones: ${item.observaciones}`;
+                            card.appendChild(notes);
+                        }
+
+                        results.appendChild(card);
+                    });
+                }
+                catch (error) {
+                    results.textContent = error.message;
+                }
+            });
+        });
+    </script>
+}

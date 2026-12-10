@@ -34,6 +34,9 @@ namespace CuidapetApp.Data
             services.AddScoped<IRecetaService, RecetaService>();
             #endregion
 
+            // HU-004: Seguimiento de renovaciones pendientes
+            services.AddScoped<ISeguimientoService, SeguimientoService>();
+
             #region Integraciones (simuladas: cambiar aquí por las implementaciones reales)
             services.AddScoped<IWhatsAppSender, WhatsAppSimuladoSender>();
             services.AddSingleton<AzulCardNetSimulada>();
@@ -56,6 +59,7 @@ namespace CuidapetApp.Data
             services.AddTransient<ISuscripcionRepository, SuscripcionRepository>();
             services.AddTransient<IPedidoRepository, PedidoRepository>();
             services.AddTransient<IRecetaRepository, RecetaRepository>();
+            services.AddTransient<ISeguimientoRepository, SeguimientoRepository>();
             #endregion
         }
     }
