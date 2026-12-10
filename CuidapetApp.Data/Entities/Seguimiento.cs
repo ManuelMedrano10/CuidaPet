@@ -1,5 +1,4 @@
-﻿
-using CuidapetApp.Data.Entities.Enums; 
+﻿using CuidapetApp.Data.Entities.Enums;
 
 namespace CuidapetApp.Data.Entities
 {
