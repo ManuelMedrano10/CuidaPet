@@ -1,4 +1,213 @@
-﻿@{
+﻿@model CuidapetApp.Web.Models.ResumenClinicaViewModel
+
+@{
     ViewData["Title"] = "Resumen de la clínica";
+    var esAdmin = User.IsInRole(AppRoles.Administrador);
+    var fechaTexto = Model.Hoy.ToString("dddd, dd 'de' MMMM yyyy");
+    fechaTexto = char.ToUpper(fechaTexto[0]) + fechaTexto[1..];
+
+    static string SoloDigitos(string telefono) =>
+        new string(telefono.Where(char.IsDigit).ToArray());
 }
 
+@section Styles {
+    <link rel="stylesheet" href="~/css/home.css" asp-append-version="true" />
+}
+
+@section PageHeader {
+    <header class="cp-page-header">
+        <div>
+            <div class="cp-page-title-row">
+                <h1 class="cp-page-title">Resumen de la clínica</h1>
+                <img src="~/img/icon-pet-house.svg" alt="" aria-hidden="true" class="home-header-icon" />
+            </div>
+            <p class="cp-page-subtitle">@fechaTexto · Actividad en tiempo real</p>
+        </div>
+    </header>
+}
+
+<!-- 1. Métricas principales (4 KPI cards con datos reales) -->
+<section class="home-metrics" aria-label="Métricas principales">
+    <article class="kpi-card kpi-card--mint">
+        <div class="kpi-card-top">
+            <span class="kpi-label">Renovaciones del día</span>
+            <span class="kpi-icon-badge kpi-icon-badge--mint" aria-hidden="true">
+                <span class="material-symbols-outlined">autorenew</span>
+            </span>
+        </div>
+        <span class="cp-serif kpi-value">@Model.RenovacionesHoy</span>
+        <span class="kpi-meta">Entregas programadas hoy</span>
+    </article>
+
+    <article class="kpi-card kpi-card--lavender">
+        <div class="kpi-card-top">
+            <span class="kpi-label">Listos para despachar</span>
+            <span class="kpi-icon-badge kpi-icon-badge--lavender" aria-hidden="true">
+                <span class="material-symbols-outlined">local_shipping</span>
+            </span>
+        </div>
+        <span class="cp-serif kpi-value">@Model.PedidosListosDespacho.Count</span>
+        <span class="kpi-meta">Pagados y comprobados</span>
+    </article>
+
+    <article class="kpi-card kpi-card--butter">
+        <div class="kpi-card-top">
+            <span class="kpi-label">Alertas de stock bajo</span>
+            <span class="kpi-icon-badge kpi-icon-badge--butter" aria-hidden="true">
+                <span class="material-symbols-outlined">warning</span>
+            </span>
+        </div>
+        <span class="cp-serif kpi-value">@Model.AlertasStockBajo.Count</span>
+        <span class="kpi-meta">Bajo stock mínimo</span>
+    </article>
+
+    <article class="kpi-card kpi-card--blush">
+        <div class="kpi-card-top">
+            <span class="kpi-label">Clientes con atraso</span>
+            <span class="kpi-icon-badge kpi-icon-badge--blush" aria-hidden="true">
+                <span class="material-symbols-outlined">schedule</span>
+            </span>
+        </div>
+        <span class="cp-serif kpi-value">@Model.ClientesAtraso.Count</span>
+        <span class="kpi-meta">Pendientes de renovar</span>
+    </article>
+</section>
+
+<!-- 2. Workspace inferior en 2 columnas -->
+<div class="home-workspace">
+    <!-- Columna izquierda: Pedidos pagados listos para despachar -->
+    <section class="home-orders" aria-labelledby="orders-heading">
+        <div class="home-section-head">
+            <h2 id="orders-heading" class="home-section-title">Pedidos pagados listos para despachar</h2>
+            <a asp-controller="Pedidos" asp-action="Index" class="home-section-link">Ver todos</a>
+        </div>
+
+        @if (Model.PedidosListosDespacho.Count == 0)
+        {
+            <div class="priority-card">
+                <p class="order-secondary" style="margin: 0;">
+                    No hay pedidos pagados pendientes de despacho en este momento.
+                </p>
+            </div>
+        }
+        else
+        {
+            <div class="cp-table-card">
+                <table class="cp-table">
+                    <thead>
+                        <tr>
+                            <th scope="col">Tutor / Mascota</th>
+                            <th scope="col">Medicamento</th>
+                            <th scope="col">Logística</th>
+                            <th scope="col">Acción</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var p in Model.PedidosListosDespacho.Take(5))
+                        {
+                            var esDelivery = p.TipoEntrega == TipoEntrega.Domicilio;
+                            <tr>
+                                <td>
+                                    <span class="order-primary">@p.TutorNombre</span>
+                                    <span class="order-secondary">@p.MascotaNombre</span>
+                                </td>
+                                <td>
+                                    <span class="order-med">@p.Producto</span>
+                                    <span class="cp-mono order-price">@FormatoLocal.Moneda(p.Precio)</span>
+                                </td>
+                                <td>
+                                    <span class="cp-pill @(esDelivery ? "cp-pill-recep" : "cp-pill-vet")">
+                                        @(esDelivery ? "Domicilio" : "Retiro")
+                                    </span>
+                                </td>
+                                <td>
+                                    <form asp-controller="Pedidos" asp-action="MarcarDespachado" asp-route-id="@p.Id" method="post" style="margin:0;">
+                                        <button type="submit" class="cp-btn-sm cp-btn-sm-primary">Despachar</button>
+                                    </form>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        }
+    </section>
+
+    <!-- Columna derecha: Prioridades de atención -->
+    <section class="home-priorities" aria-labelledby="priorities-heading">
+        <h2 id="priorities-heading" class="home-section-title">Prioridades de atención</h2>
+
+        <article class="priority-card">
+            <div class="priority-card-head">
+                <h3 class="priority-card-title">Stock crítico</h3>
+                <span class="cp-pill cp-pill-butter">
+                    @(Model.AlertasStockBajo.Count == 1 ? "1 producto" : $"{Model.AlertasStockBajo.Count} productos")
+                </span>
+            </div>
+
+            @if (Model.AlertasStockBajo.Count == 0)
+            {
+                <p class="order-secondary" style="margin: 0;">Todo el inventario está en niveles óptimos.</p>
+            }
+            else
+            {
+                <ul class="stock-list">
+                    @foreach (var alerta in Model.AlertasStockBajo.Take(4))
+                    {
+                        var esCritico = alerta.CantidadDisponible == 0
+                            || (alerta.StockMinimo > 0 && alerta.CantidadDisponible <= alerta.StockMinimo / 2);
+
+                        <li class="stock-item">
+                            <span class="stock-name">@alerta.Nombre</span>
+                            <span class="cp-mono stock-count @(esCritico ? "stock-count--danger" : "stock-count--warning")">
+                                @alerta.CantidadDisponible / mín @alerta.StockMinimo
+                            </span>
+                        </li>
+                    }
+                </ul>
+            }
+
+            @if (esAdmin)
+            {
+                <a asp-controller="Inventario" asp-action="Index" class="priority-link">Ir a ajuste de stock</a>
+            }
+        </article>
+
+        <article class="priority-card">
+            <div class="priority-card-head">
+                <h3 class="priority-card-title">Atrasos de renovación</h3>
+                <span class="cp-pill cp-pill-admin">
+                    @(Model.ClientesAtraso.Count == 1 ? "1 pendiente" : $"{Model.ClientesAtraso.Count} pendientes")
+                </span>
+            </div>
+
+            @if (Model.ClientesAtraso.Count == 0)
+            {
+                <p class="order-secondary" style="margin: 0;">No hay clientes con atraso de renovación.</p>
+            }
+            else
+            {
+                @foreach (var cliente in Model.ClientesAtraso.Take(3))
+                {
+                    <div class="overdue-row">
+                        <img src="~/img/icon-dog-avatar.svg" alt="@cliente.MascotaNombre" class="overdue-avatar" />
+                        <div class="overdue-info">
+                            <span class="overdue-name">@cliente.TutorNombre · @cliente.MascotaNombre</span>
+                            <span class="overdue-days">
+                                @(cliente.DiasAtraso == 1 ? "1 día de atraso" : $"{cliente.DiasAtraso} días de atraso")
+                            </span>
+                        </div>
+                        <a href="https://wa.me/@SoloDigitos(cliente.Telefono)"
+                           target="_blank"
+                           rel="noopener noreferrer"
+                           class="cp-btn-sm cp-btn-sm-mint">
+                            WhatsApp
+                        </a>
+                    </div>
+                }
+            }
+
+            <a asp-controller="Seguimiento" asp-action="Index" class="priority-link">Ver todos los atrasos</a>
+        </article>
+    </section>
+</div>

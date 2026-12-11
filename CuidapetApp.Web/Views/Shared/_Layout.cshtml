@@ -1,6 +1,7 @@
 ﻿@using System.Security.Claims
 @{
     var currentController = ViewContext.RouteData.Values["controller"]?.ToString() ?? "";
+    var isHome = string.Equals(currentController, "Home", StringComparison.OrdinalIgnoreCase);
     var isTutores = string.Equals(currentController, "Tutores", StringComparison.OrdinalIgnoreCase)
                  || string.Equals(currentController, "Mascotas", StringComparison.OrdinalIgnoreCase);
     var isRecetas = string.Equals(currentController, "Recetas", StringComparison.OrdinalIgnoreCase);
@@ -52,12 +53,12 @@
                 </a>
 
                 <nav aria-label="Menú principal" class="cp-sidebar-nav">
-                    <span class="cp-nav-item is-disabled" aria-disabled="true" title="Próximamente">
+                    <a asp-controller="Home" asp-action="Index" class="cp-nav-item @(isHome ? "is-active" : "")">
                         <span class="cp-nav-item-main">
                             <span class="material-symbols-outlined" aria-hidden="true">dashboard</span>
                             <span>Resumen</span>
                         </span>
-                    </span>
+                    </a>
 
                     <a asp-controller="Tutores" asp-action="Index" class="cp-nav-item @(isTutores ? "is-active" : "")">
                         <span class="cp-nav-item-main">
