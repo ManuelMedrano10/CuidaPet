@@ -1,8 +1,9 @@
-﻿
-@model List<RenovacionPendienteDto>
+﻿@model List<RenovacionPendienteDto>
 
 @{
     ViewData["Title"] = "Seguimiento de renovaciones";
+    var pacientes = Model.Select(x => (x.Telefono, x.MascotaNombre)).Distinct().Count();
+    var hayFiltro = ViewData["DiasMinimos"] != null || ViewData["DiasMaximos"] != null;
 }
 
 @section Styles {
@@ -12,75 +13,29 @@
 @section PageHeader {
     <header class="cp-page-header">
         <div>
-            <h1 class="cp-page-title">Seguimiento de renovaciones</h1>
+            <div class="cp-page-title-row">
+                <h1 class="cp-page-title">Seguimiento de renovaciones pendientes</h1>
+                <img src="~/img/icon-syringe.svg" alt="" aria-hidden="true" class="seg-header-icon" />
+            </div>
             <p class="cp-page-subtitle">
-                Contacta a los tutores que tienen tratamientos pendientes de renovación.
+                Suscripciones con más de 2 días de atraso tras el recordatorio por WhatsApp.
             </p>
         </div>
+        <span class="cp-pill seg-pill-blush">
+            <span class="material-symbols-outlined" aria-hidden="true">pets</span>
+            @pacientes pacientes en seguimiento
+        </span>
     </header>
 }
 
-<div class="seg-workspace">
+<div class="seg-layout @(Model.Count == 0 ? "is-empty" : "")">
 
-    <!-- Filtros -->
-    <section class="cp-card seg-filter-card">
-        <h2 class="seg-section-title">Filtrar por días de atraso</h2>
-
-        <form asp-controller="Seguimiento"
-              asp-action="Index"
-              method="get"
-              class="seg-filter-form">
-
-            <div class="cp-field">
-                <label class="cp-label" for="diasMinimos">Desde (días)</label>
-                <input class="cp-input"
-                       type="number"
-                       id="diasMinimos"
-                       name="diasMinimos"
-                       min="0"
-                       value="@ViewBag.DiasMinimos" />
-            </div>
-
-            <div class="cp-field">
-                <label class="cp-label" for="diasMaximos">Hasta (días)</label>
-                <input class="cp-input"
-                       type="number"
-                       id="diasMaximos"
-                       name="diasMaximos"
-                       min="0"
-                       value="@ViewBag.DiasMaximos" />
-            </div>
-
-            <button type="submit" class="cp-btn-primary">
-                Filtrar
-            </button>
-
-            <a asp-controller="Seguimiento"
-               asp-action="Index"
-               class="cp-btn-secondary">
-                Limpiar
-            </a>
-        </form>
-    </section>
-
-    <!-- Listado -->
-    <section class="seg-list-section">
-
-        <div class="seg-list-header">
-            <h2 class="seg-section-title">Clientes pendientes</h2>
-            <span class="cp-pill cp-pill-butter">
-                @Model.Count pendientes
-            </span>
-        </div>
-
+    <section class="seg-main">
         @if (Model.Count == 0)
         {
             <div class="cp-card seg-empty">
                 <h3>No hay clientes pendientes</h3>
-                <p>
-                    Actualmente no existen suscripciones que requieran
-                    seguimiento o que coincidan con los filtros seleccionados.
-                </p>
+                <p>No existen suscripciones que requieran seguimiento o que coincidan con el filtro.</p>
             </div>
         }
         else
@@ -89,125 +44,41 @@
                 <table class="cp-table">
                     <thead>
                         <tr>
-                            <th>Tutor</th>
-                            <th>Mascota</th>
-                            <th>Tratamiento</th>
-                            <th>Teléfono</th>
-                            <th>Fecha de reposición</th>
-                            <th>Días de atraso</th>
-                            <th>Acciones</th>
+                            <th>Tutor / WhatsApp</th>
+                            <th>Mascota / Tratamiento</th>
+                            <th>Atraso</th>
+                            <th>Gestión</th>
                         </tr>
                     </thead>
-
                     <tbody>
-                        @foreach (var item in Model)
+                        @for (var i = 0; i < Model.Count; i++)
                         {
-                            <tr>
-                                <td>@item.TutorNombre</td>
-                                <td>@item.MascotaNombre</td>
-                                <td>@item.Tratamiento</td>
-                                <td>@item.Telefono</td>
-                                <td>@item.FechaReposicion.ToString("dd/MM/yyyy")</td>
+                            var item = Model[i];
+                            var digitos = new string(item.Telefono.Where(char.IsDigit).ToArray());
+                            var visible = digitos.Length > 10 ? digitos[^10..] : digitos;
+
+                            <tr class="seg-row @(i == 0 ? "is-selected" : "")" data-seg-row="@item.SuscripcionId">
                                 <td>
-                                    <span class="cp-pill cp-pill-butter">
-                                        @item.DiasAtraso días
+                                    <span class="seg-strong">@item.TutorNombre</span>
+                                    <a class="seg-wa cp-mono" href="https://wa.me/@digitos" target="_blank" rel="noopener">
+                                        <span class="material-symbols-outlined" aria-hidden="true">chat</span>
+                                        wa.me/@visible
+                                    </a>
+                                </td>
+                                <td>
+                                    <span class="seg-strong">@item.MascotaNombre</span>
+                                    <span class="seg-sub">@item.Tratamiento</span>
+                                </td>
+                                <td>
+                                    <span class="cp-pill @(item.DiasAtraso >= 5 ? "seg-pill-blush" : "cp-pill-butter")">
+                                        +@item.DiasAtraso días
                                     </span>
                                 </td>
                                 <td>
-                                    <div class="seg-actions">
-                                        <button type="button"
-                                                class="cp-btn-primary"
-                                                data-seg-toggle="@item.SuscripcionId">
-                                            Registrar
-                                        </button>
-
-                                        <button type="button"
-                                                class="cp-btn-secondary"
-                                                data-seg-history="@item.SuscripcionId"
-                                                data-url="@Url.Action("Historial", "Seguimiento", new { suscripcionId = item.SuscripcionId })">
-                                            Historial
-                                        </button>
-                                    </div>
-                                </td>
-                            </tr>
-
-                            <tr id="seg-form-@item.SuscripcionId" hidden>
-                                <td colspan="7">
-                                    <form asp-controller="Seguimiento"
-                                          asp-action="Registrar"
-                                          method="post"
-                                          class="seg-contact-form">
-
-                                        <input type="hidden"
-                                               name="SuscripcionId"
-                                               value="@item.SuscripcionId" />
-
-                                        <h3>Registrar seguimiento: @item.MascotaNombre</h3>
-
-                                        <div class="cp-field">
-                                            <label class="cp-label">Medio de contacto</label>
-                                            <select name="MedioContacto"
-                                                    class="cp-input"
-                                                    required>
-                                                <option value="1">Llamada</option>
-                                                <option value="2">WhatsApp</option>
-                                                <option value="3">Correo electrónico</option>
-                                                <option value="4">Presencial</option>
-                                            </select>
-                                        </div>
-
-                                        <div class="cp-field">
-                                            <label class="cp-label">Resultado</label>
-                                            <select name="Resultado"
-                                                    class="cp-input"
-                                                    required>
-                                                <option value="1">Sin respuesta</option>
-                                                <option value="2">Interesado</option>
-                                                <option value="3">Renovará</option>
-                                                <option value="4">No continuará</option>
-                                                <option value="5">Otro</option>
-                                            </select>
-                                        </div>
-
-                                        <div class="cp-field">
-                                            <label class="cp-label">Observaciones</label>
-                                            <textarea name="Observaciones"
-                                                      class="cp-input"
-                                                      maxlength="500"
-                                                      rows="3"></textarea>
-                                        </div>
-
-                                        <button type="submit" class="cp-btn-primary">
-                                            Guardar seguimiento
-                                        </button>
-                                    </form>
-
-                                    <form asp-controller="Seguimiento"
-                                          asp-action="Cancelar"
-                                          method="post"
-                                          class="seg-cancel-form">
-
-                                        <input type="hidden"
-                                               name="suscripcionId"
-                                               value="@item.SuscripcionId" />
-
-                                        <button type="submit"
-                                                class="cp-btn-secondary"
-                                                onclick="return confirm('¿Está seguro de cancelar esta suscripción?');">
-                                            Cancelar suscripción
-                                        </button>
-                                    </form>
-                                </td>
-                            </tr>
-                            <tr id="seg-history-@item.SuscripcionId" hidden>
-                                <td colspan="7">
-                                    <div class="seg-history-content">
-                                        <h3>Historial de seguimiento: @item.MascotaNombre</h3>
-
-                                        <div class="seg-history-results">
-                                            <p>Presiona Historial para consultar los registros.</p>
-                                        </div>
-                                    </div>
+                                    <button type="button" class="cp-btn-sm seg-btn-registrar"
+                                            data-seg-toggle="@item.SuscripcionId">
+                                        Registrar
+                                    </button>
                                 </td>
                             </tr>
                         }
@@ -215,18 +86,115 @@
                 </table>
             </div>
         }
+
+        <details class="seg-filter" open="@hayFiltro">
+            <summary>
+                <span class="material-symbols-outlined" aria-hidden="true">filter_list</span>
+                Filtrar por días de atraso
+            </summary>
+            <form asp-controller="Seguimiento" asp-action="Index" method="get" class="seg-filter-form">
+                <label class="cp-field">
+                    <span class="cp-label">Desde (días)</span>
+                    <input class="cp-input" type="number" name="diasMinimos" min="0" value="@ViewBag.DiasMinimos" />
+                </label>
+                <label class="cp-field">
+                    <span class="cp-label">Hasta (días)</span>
+                    <input class="cp-input" type="number" name="diasMaximos" min="0" value="@ViewBag.DiasMaximos" />
+                </label>
+                <button type="submit" class="cp-btn-primary">Filtrar</button>
+                <a asp-controller="Seguimiento" asp-action="Index" class="cp-btn-secondary">Limpiar</a>
+            </form>
+        </details>
     </section>
+
+    @if (Model.Count > 0)
+    {
+        <aside>
+            @for (var i = 0; i < Model.Count; i++)
+            {
+                var item = Model[i];
+
+                <div class="seg-panel" id="seg-form-@item.SuscripcionId" hidden="@(i != 0)">
+                    <div class="seg-panel-head">
+                        <div>
+                            <span class="seg-panel-label">Registro de gestión</span>
+                            <h2 class="seg-panel-title">@item.TutorNombre · @item.MascotaNombre</h2>
+                        </div>
+                        <span class="cp-pill @(item.DiasAtraso >= 5 ? "seg-pill-blush" : "cp-pill-butter")">
+                            +@item.DiasAtraso días
+                        </span>
+                    </div>
+
+                    <form asp-controller="Seguimiento" asp-action="Registrar" method="post" class="seg-form">
+                        <input type="hidden" name="SuscripcionId" value="@item.SuscripcionId" />
+
+                        <label class="cp-field">
+                            <span class="cp-label">Medio de contacto</span>
+                            <select name="MedioContacto" class="cp-input" required>
+                                <option value="2">WhatsApp</option>
+                                <option value="1">Llamada</option>
+                                <option value="3">Correo electrónico</option>
+                                <option value="4">Presencial</option>
+                            </select>
+                        </label>
+
+                        <label class="cp-field">
+                            <span class="cp-label">Resultado del contacto</span>
+                            <select name="Resultado" class="cp-input" required>
+                                <option value="1">Sin respuesta</option>
+                                <option value="2">Interesado</option>
+                                <option value="3">Renovará</option>
+                                <option value="4">No continuará</option>
+                                <option value="5">Otro</option>
+                            </select>
+                        </label>
+
+                        <label class="cp-field">
+                            <span class="cp-label">Nota de seguimiento</span>
+                            <textarea name="Observaciones" class="cp-input" maxlength="500"
+                                      placeholder="Ej. Se reenvió enlace de pago por WhatsApp..."></textarea>
+                        </label>
+
+                        <button type="submit" class="cp-btn-primary">Guardar gestión</button>
+                    </form>
+
+                    <form asp-controller="Seguimiento" asp-action="Cancelar" method="post" class="seg-form">
+                        <input type="hidden" name="suscripcionId" value="@item.SuscripcionId" />
+                        <button type="submit" class="seg-btn-cancel"
+                                onclick="return confirm('¿Está seguro de cancelar esta suscripción?');">
+                            Marcar suscripción como Cancelada
+                        </button>
+                    </form>
+
+                    <button type="button" class="seg-btn-history"
+                            data-seg-history="@item.SuscripcionId"
+                            data-url="@Url.Action("Historial", "Seguimiento", new { suscripcionId = item.SuscripcionId })">
+                        Ver historial
+                    </button>
+
+                    <div id="seg-history-@item.SuscripcionId" hidden>
+                        <div class="seg-history-results"></div>
+                    </div>
+                </div>
+            }
+        </aside>
+    }
 </div>
 
 @section Scripts {
     <script>
-        // Mostrar u ocultar el formulario de seguimiento
+        // Registrar: muestra el panel de ese cliente y marca su fila
         document.querySelectorAll('[data-seg-toggle]').forEach(button => {
             button.addEventListener('click', () => {
                 const id = button.dataset.segToggle;
-                const row = document.getElementById(`seg-form-${id}`);
 
-                row.hidden = !row.hidden;
+                document.querySelectorAll('.seg-panel').forEach(panel => {
+                    panel.hidden = panel.id !== `seg-form-${id}`;
+                });
+
+                document.querySelectorAll('.seg-row').forEach(row => {
+                    row.classList.toggle('is-selected', row.dataset.segRow === id);
+                });
             });
         });
 
@@ -234,15 +202,15 @@
         document.querySelectorAll('[data-seg-history]').forEach(button => {
             button.addEventListener('click', async () => {
                 const id = button.dataset.segHistory;
-                const row = document.getElementById(`seg-history-${id}`);
-                const results = row.querySelector('.seg-history-results');
+                const box = document.getElementById(`seg-history-${id}`);
+                const results = box.querySelector('.seg-history-results');
 
-                if (!row.hidden) {
-                    row.hidden = true;
+                if (!box.hidden) {
+                    box.hidden = true;
                     return;
                 }
 
-                row.hidden = false;
+                box.hidden = false;
                 results.textContent = 'Cargando historial...';
 
                 try {
@@ -253,53 +221,39 @@
                     }
 
                     const historial = await response.json();
-
                     results.replaceChildren();
 
                     if (historial.length === 0) {
-                        const empty = document.createElement('p');
-                        empty.textContent = 'Todavía no existen seguimientos registrados.';
-                        results.appendChild(empty);
+                        results.textContent = 'Todavía no existen seguimientos registrados.';
                         return;
                     }
 
-                    const medios = {
-                        1: 'Llamada',
-                        2: 'WhatsApp',
-                        3: 'Correo electrónico',
-                        4: 'Presencial'
-                    };
-
-                    const resultados = {
-                        1: 'Sin respuesta',
-                        2: 'Interesado',
-                        3: 'Renovará',
-                        4: 'No continuará',
-                        5: 'Otro'
-                    };
+                    const medios = { 1: 'Llamada', 2: 'WhatsApp', 3: 'Correo electrónico', 4: 'Presencial' };
+                    const resultados = { 1: 'Sin respuesta', 2: 'Interesado', 3: 'Renovará', 4: 'No continuará', 5: 'Otro' };
 
                     historial.forEach(item => {
                         const card = document.createElement('div');
                         card.className = 'seg-history-item';
 
-                        const date = document.createElement('strong');
-                        date.textContent = new Date(item.fecha).toLocaleString();
-
-                        const details = document.createElement('p');
-                        details.textContent =
-                            `Medio: ${medios[item.medioContacto] ?? 'Desconocido'} | ` +
-                            `Resultado: ${resultados[item.resultado] ?? 'Desconocido'}`;
-
-                        const user = document.createElement('p');
-                        user.textContent = `Registrado por: ${item.usuarioNombre}`;
-
-                        card.append(date, details, user);
+                        const lines = [
+                            `Medio: ${medios[item.medioContacto] ?? 'Desconocido'}`,
+                            `Resultado: ${resultados[item.resultado] ?? 'Desconocido'}`,
+                            `Registrado por: ${item.usuarioNombre}`
+                        ];
 
                         if (item.observaciones) {
-                            const notes = document.createElement('p');
-                            notes.textContent = `Observaciones: ${item.observaciones}`;
-                            card.appendChild(notes);
+                            lines.push(`Observaciones: ${item.observaciones}`);
                         }
+
+                        const date = document.createElement('strong');
+                        date.textContent = new Date(item.fecha).toLocaleString();
+                        card.appendChild(date);
+
+                        lines.forEach(text => {
+                            const p = document.createElement('p');
+                            p.textContent = text;
+                            card.appendChild(p);
+                        });
 
                         results.appendChild(card);
                     });
@@ -311,3 +265,4 @@
         });
     </script>
 }
+
