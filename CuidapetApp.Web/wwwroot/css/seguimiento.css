@@ -184,3 +184,215 @@
         color: var(--cp-text-muted);
         font-size: 14px;
     }
+
+/* ===== Layout tabla + panel (según Figma) ===== */
+.seg-layout {
+    --seg-pink: #fcd9de;
+    --seg-pink-text: #6b1f2e;
+    --seg-pink-row: #fff6f6;
+    --seg-lavender: #dfe3ff;
+    --seg-navy: #1f2a6b;
+    --seg-green: #2d6a4f;
+    --seg-panel-border: #bfc9c2;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 352px;
+    gap: 24px;
+    align-items: start;
+}
+
+    .seg-layout.is-empty {
+        grid-template-columns: 1fr;
+    }
+
+.seg-main {
+    display: flex;
+    flex-direction: column;
+    gap: 24px;
+    min-width: 0;
+}
+
+/* hidden siempre gana sobre display:flex */
+.seg-layout [hidden] {
+    display: none !important;
+}
+
+/* ===== Encabezado: título a la izquierda, píldora a la derecha ===== */
+.cp-page-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 16px;
+}
+
+.seg-header-icon {
+    width: 48px;
+    height: 48px;
+    object-fit: contain;
+    flex-shrink: 0;
+}
+
+.seg-pill-blush {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    background-color: var(--seg-pink, #fcd9de);
+    color: var(--seg-pink-text, #6b1f2e);
+}
+
+    .seg-pill-blush .material-symbols-outlined {
+        font-size: 18px;
+    }
+
+/* Tabla  */
+.seg-row.is-selected {
+    background-color: var(--seg-pink-row);
+}
+
+.seg-strong {
+    display: block;
+    font-weight: 700;
+    color: var(--cp-text);
+}
+
+.seg-sub {
+    display: block;
+    color: var(--cp-text-muted);
+}
+
+.seg-wa {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    margin-top: 2px;
+    color: var(--seg-green);
+    text-decoration: none;
+}
+
+    .seg-wa:hover {
+        text-decoration: underline;
+    }
+
+    .seg-wa .material-symbols-outlined {
+        font-size: 16px;
+    }
+
+.seg-btn-registrar {
+    padding: 10px 22px;
+    background-color: var(--seg-lavender);
+    color: var(--seg-navy);
+    border: 0;
+    border-radius: 999px;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+    .seg-btn-registrar:hover {
+        filter: brightness(0.96);
+    }
+
+/*  Filtro desplegable (debajo de la tabla)  */
+.seg-filter {
+    padding: 16px 20px;
+    background-color: var(--cp-surface);
+    border: 1px solid var(--cp-border);
+    border-radius: var(--cp-radius-lg);
+}
+
+    .seg-filter summary {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        font-weight: 600;
+        cursor: pointer;
+    }
+
+    .seg-filter .seg-filter-form {
+        margin-top: 16px;
+    }
+
+/* Panel lateral */
+.seg-panel {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    padding: 24px;
+    background-color: #fff;
+    border: 1px solid var(--seg-panel-border);
+    border-radius: 16px;
+    position: sticky;
+    top: 16px;
+}
+
+.seg-panel-head .cp-pill {
+    flex-shrink: 0;
+    white-space: nowrap;
+}
+
+.seg-panel-label {
+    display: block;
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--seg-green);
+}
+
+.seg-panel-title {
+    margin: 2px 0 0;
+    font-size: 20px;
+    line-height: 26px;
+}
+
+.seg-form {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+}
+
+    .seg-form textarea.cp-input {
+        min-height: 96px;
+        resize: vertical;
+    }
+
+    .seg-form .cp-btn-primary,
+    .seg-btn-cancel {
+        width: 100%;
+        padding: 14px 20px;
+        border-radius: 999px;
+        font-weight: 600;
+        text-align: center;
+    }
+
+.seg-btn-cancel {
+    background-color: var(--seg-pink);
+    color: var(--seg-pink-text);
+    border: 0;
+    cursor: pointer;
+}
+
+    .seg-btn-cancel:hover {
+        filter: brightness(0.97);
+    }
+
+.seg-btn-history {
+    align-self: center;
+    background: none;
+    border: 0;
+    color: var(--seg-green);
+    font-weight: 600;
+    text-decoration: underline;
+    cursor: pointer;
+}
+
+.seg-history-item {
+    margin-top: 8px;
+}
+
+/* Responsive  */
+@media (max-width: 1000px) {
+    .seg-layout {
+        grid-template-columns: 1fr;
+    }
+
+    .seg-panel {
+        position: static;
+    }
+}
